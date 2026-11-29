@@ -1,0 +1,38 @@
+[
+ {
+  "date": "2026-11-19",
+  "base": "NGN",
+  "quote": "GBP",
+  "rate": 0.0005522
+ },
+ {
+  "date": "2026-11-20",
+  "base": "NGN",
+  "quote": "GBP",
+  "rate": 0.00054466
+ },
+ {
+  "date": "2026-11-24",
+  "base": "NGN",
+  "quote": "GBP",
+  "rate": 0.00054775
+ },
+ {
+  "date": "2026-11-25",
+  "base": "NGN",
+  "quote": "GBP",
+  "rate": 0.00054937
+ },
+ {
+  "date": "2026-11-26",
+  "base": "NGN",
+  "quote": "GBP",
+  "rate": 0.00054929
+ },
+ {
+  "date": "2026-11-27",
+  "base": "NGN",
+  "quote": "GBP",
+  "rate": 0.0005578
+ }
+]

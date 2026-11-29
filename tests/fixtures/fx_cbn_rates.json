@@ -1,0 +1,330 @@
+[
+ {
+  "id": 65564,
+  "currency": "CFA",
+  "ratedate": "2026-11-27",
+  "buyingrate": "2.3001",
+  "centralrate": "2.3101",
+  "sellingrate": "2.3201"
+ },
+ {
+  "id": 65565,
+  "currency": "YUAN/RENMINBI",
+  "ratedate": "2026-11-27",
+  "buyingrate": "205.3149",
+  "centralrate": "205.3900",
+  "sellingrate": "205.4652"
+ },
+ {
+  "id": 65566,
+  "currency": "DANISH KRONA",
+  "ratedate": "2026-11-27",
+  "buyingrate": "200.1249",
+  "centralrate": "200.1981",
+  "sellingrate": "200.2714"
+ },
+ {
+  "id": 65567,
+  "currency": "EURO",
+  "ratedate": "2026-11-27",
+  "buyingrate": "1495.9926",
+  "centralrate": "1496.5400",
+  "sellingrate": "1497.0874"
+ },
+ {
+  "id": 65568,
+  "currency": "YEN",
+  "ratedate": "2026-11-27",
+  "buyingrate": "8.5644",
+  "centralrate": "8.5676",
+  "sellingrate": "8.5707"
+ },
+ {
+  "id": 65569,
+  "currency": "RIYAL",
+  "ratedate": "2026-11-27",
+  "buyingrate": "364.2320",
+  "centralrate": "364.3653",
+  "sellingrate": "364.4986"
+ },
+ {
+  "id": 65570,
+  "currency": "SOUTH AFRICAN RAND",
+  "ratedate": "2026-11-27",
+  "buyingrate": "78.6407",
+  "centralrate": "78.6695",
+  "sellingrate": "78.6982"
+ },
+ {
+  "id": 65571,
+  "currency": "SDR",
+  "ratedate": "2026-11-27",
+  "buyingrate": "1833.3699",
+  "centralrate": "1834.0407",
+  "sellingrate": "1834.7116"
+ },
+ {
+  "id": 65572,
+  "currency": "SWISS FRANC",
+  "ratedate": "2026-11-27",
+  "buyingrate": "1633.9267",
+  "centralrate": "1634.5246",
+  "sellingrate": "1635.1224"
+ },
+ {
+  "id": 65573,
+  "currency": "POUNDS STERLING",
+  "ratedate": "2026-11-27",
+  "buyingrate": "1792.1030",
+  "centralrate": "1792.7587",
+  "sellingrate": "1793.4145"
+ },
+ {
+  "id": 65574,
+  "currency": "US DOLLAR",
+  "ratedate": "2026-11-27",
+  "buyingrate": "1366.4529",
+  "centralrate": "1366.9529",
+  "sellingrate": "1367.4529"
+ },
+ {
+  "id": 65575,
+  "currency": "WAUA",
+  "ratedate": "2026-11-27",
+  "buyingrate": "1865.9985",
+  "centralrate": "1866.6813",
+  "sellingrate": "1867.3641"
+ },
+ {
+  "id": 65576,
+  "currency": "UAE DIRHAM",
+  "ratedate": "2026-11-27",
+  "buyingrate": "372.0365",
+  "centralrate": "372.1726",
+  "sellingrate": "372.3088"
+ },
+ {
+  "id": 65551,
+  "currency": "CFA",
+  "ratedate": "2026-11-26",
+  "buyingrate": "2.3001",
+  "centralrate": "2.3101",
+  "sellingrate": "2.3201"
+ },
+ {
+  "id": 65552,
+  "currency": "YUAN/RENMINBI",
+  "ratedate": "2026-11-26",
+  "buyingrate": "208.2196",
+  "centralrate": "208.2947",
+  "sellingrate": "208.3697"
+ },
+ {
+  "id": 65553,
+  "currency": "EURO",
+  "ratedate": "2026-11-26",
+  "buyingrate": "1523.6355",
+  "centralrate": "1524.1848",
+  "sellingrate": "1524.7341"
+ },
+ {
+  "id": 65554,
+  "currency": "YEN",
+  "ratedate": "2026-11-26",
+  "buyingrate": "8.7100",
+  "centralrate": "8.7131",
+  "sellingrate": "8.7162"
+ },
+ {
+  "id": 65555,
+  "currency": "RIYAL",
+  "ratedate": "2026-11-26",
+  "buyingrate": "369.7186",
+  "centralrate": "369.8519",
+  "sellingrate": "369.9852"
+ },
+ {
+  "id": 65556,
+  "currency": "SOUTH AFRICAN RAND",
+  "ratedate": "2026-11-26",
+  "buyingrate": "79.0245",
+  "centralrate": "79.0530",
+  "sellingrate": "79.0815"
+ },
+ {
+  "id": 65557,
+  "currency": "SDR",
+  "ratedate": "2026-11-26",
+  "buyingrate": "1860.7880",
+  "centralrate": "1861.4589",
+  "sellingrate": "1862.1297"
+ },
+ {
+  "id": 65558,
+  "currency": "SWISS FRANC",
+  "ratedate": "2026-11-26",
+  "buyingrate": "1663.9332",
+  "centralrate": "1664.5331",
+  "sellingrate": "1665.1329"
+ },
+ {
+  "id": 65559,
+  "currency": "POUNDS STERLING",
+  "ratedate": "2026-11-26",
+  "buyingrate": "1819.8748",
+  "centralrate": "1820.5309",
+  "sellingrate": "1821.1870"
+ },
+ {
+  "id": 65560,
+  "currency": "US DOLLAR",
+  "ratedate": "2026-11-26",
+  "buyingrate": "1386.8883",
+  "centralrate": "1387.3883",
+  "sellingrate": "1387.8883"
+ },
+ {
+  "id": 65561,
+  "currency": "WAUA",
+  "ratedate": "2026-11-26",
+  "buyingrate": "1866.0186",
+  "centralrate": "1866.6914",
+  "sellingrate": "1867.3641"
+ },
+ {
+  "id": 65562,
+  "currency": "UAE DIRHAM",
+  "ratedate": "2026-11-26",
+  "buyingrate": "377.6003",
+  "centralrate": "377.7365",
+  "sellingrate": "377.8726"
+ },
+ {
+  "id": 65563,
+  "currency": "DANISH KRONA",
+  "ratedate": "2026-11-26",
+  "buyingrate": "203.8193",
+  "centralrate": "203.8928",
+  "sellingrate": "203.9662"
+ },
+ {
+  "id": 65538,
+  "currency": "CFA",
+  "ratedate": "2026-11-25",
+  "buyingrate": "2.3092",
+  "centralrate": "2.3192",
+  "sellingrate": "2.3292"
+ },
+ {
+  "id": 65539,
+  "currency": "YUAN/RENMINBI",
+  "ratedate": "2026-11-25",
+  "buyingrate": "208.3892",
+  "centralrate": "208.4641",
+  "sellingrate": "208.5390"
+ },
+ {
+  "id": 65540,
+  "currency": "DANISH KRONA",
+  "ratedate": "2026-11-25",
+  "buyingrate": "203.7742",
+  "centralrate": "203.8475",
+  "sellingrate": "203.9207"
+ },
+ {
+  "id": 65541,
+  "currency": "EURO",
+  "ratedate": "2026-11-25",
+  "buyingrate": "1523.4167",
+  "centralrate": "1523.9642",
+  "sellingrate": "1524.5117"
+ },
+ {
+  "id": 65542,
+  "currency": "YEN",
+  "ratedate": "2026-11-25",
+  "buyingrate": "8.7346",
+  "centralrate": "8.7377",
+  "sellingrate": "8.7409"
+ },
+ {
+  "id": 65543,
+  "currency": "RIYAL",
+  "ratedate": "2026-11-25",
+  "buyingrate": "370.8215",
+  "centralrate": "370.9548",
+  "sellingrate": "371.0880"
+ },
+ {
+  "id": 65544,
+  "currency": "SDR",
+  "ratedate": "2026-11-25",
+  "buyingrate": "1868.4462",
+  "centralrate": "1869.1177",
+  "sellingrate": "1869.7892"
+ },
+ {
+  "id": 65545,
+  "currency": "SWISS FRANC",
+  "ratedate": "2026-11-25",
+  "buyingrate": "1676.4045",
+  "centralrate": "1677.0070",
+  "sellingrate": "1677.6095"
+ },
+ {
+  "id": 65546,
+  "currency": "POUNDS STERLING",
+  "ratedate": "2026-11-25",
+  "buyingrate": "1819.6134",
+  "centralrate": "1820.2673",
+  "sellingrate": "1820.9213"
+ },
+ {
+  "id": 65547,
+  "currency": "US DOLLAR",
+  "ratedate": "2026-11-25",
+  "buyingrate": "1391.2481",
+  "centralrate": "1391.7481",
+  "sellingrate": "1392.2481"
+ },
+ {
+  "id": 65548,
+  "currency": "WAUA",
+  "ratedate": "2026-11-25",
+  "buyingrate": "1870.3250",
+  "centralrate": "1870.9972",
+  "sellingrate": "1871.6694"
+ },
+ {
+  "id": 65549,
+  "currency": "UAE DIRHAM",
+  "ratedate": "2026-11-25",
+  "buyingrate": "378.7874",
+  "centralrate": "378.9235",
+  "sellingrate": "379.0596"
+ },
+ {
+  "id": 65550,
+  "currency": "SOUTH AFRICAN RAND",
+  "ratedate": "2026-11-25",
+  "buyingrate": "78.8341",
+  "centralrate": "78.8624",
+  "sellingrate": "78.8907"
+ },
+ {
+  "id": 52952,
+  "currency": "POUNDS STERLING",
+  "ratedate": "2023-06-14",
+  "buyingrate": "799.1259",
+  "centralrate": "799.7583",
+  "sellingrate": "800.3908"
+ },
+ {
+  "id": 1,
+  "currency": "POUNDS STERLING",
+  "ratedate": "2026-11-26",
+  "buyingrate": "1",
+  "centralrate": "1999.0000",
+  "sellingrate": "1"
+ }
+]

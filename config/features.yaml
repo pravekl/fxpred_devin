@@ -1,0 +1,17 @@
+# Feature definitions and per-source publication lags (business days). A value observed on date d is usable
+# at origin t only if d + lag_bd <= t. G0/G1 verify and update lags (see checkpoints/G0/availability/*.md).
+sources:
+  fx_rates:            {lag_bd: 0}   # ECB/Frankfurter rate for day t is published on t (~16:00 CET)
+  fred_series:         {lag_bd: 1, series_lag_bd: {DTWEXBGS: 5}}  # broad dollar index is released weekly (Mondays)
+  policy_rates:        {lag_bd: 1}
+  gpr_daily:           {lag_bd: 5}   # daily GPR file is refreshed weekly
+  gpr_country_monthly: {lag_days: 45} # monthly index, usable ~45 calendar days after month start
+  events:              {lag_bd: 0}   # scheduled dates are published in advance
+groups:
+  har:    [har__log_rv1, har__log_rv5, har__log_rv22]
+  stress: [stress__vix, stress__vix_chg5, stress__usd_twi, stress__usd_twi_chg5, stress__brent, stress__brent_chg5]
+  event:  [event__count, event__policy, event__cpi]
+  gpr:    [gpr__gprd, gpr__gprd_chg5, gpr__country]
+  rate:   [rate__diff]
+direction_features: [dir__carry, dir__mom20, dir__mom60, dir__gpr_chg, dir__brent_chg20]
+fred_ids: {vix: VIXCLS, usd_twi: DTWEXBGS, brent: DCOILBRENTEU}

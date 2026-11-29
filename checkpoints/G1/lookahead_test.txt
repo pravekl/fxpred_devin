@@ -1,0 +1,16 @@
+$ .venv/bin/pytest -v tests/test_features.py   # 2026-11-29T13:36:42Z, branch feat/v3-g1-features
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.2.0, pluggy-1.7.0 -- ~/repos/fxpred-devin/.venv/bin/python
+rootdir: ~/repos/fxpred-devin
+plugins: anyio-4.16.0
+collecting ... collected 7 items
+
+tests/test_features.py::test_columns_match_contract PASSED               [ 14%]
+tests/test_features.py::test_no_lookahead[2019-09-13] PASSED             [ 28%]
+tests/test_features.py::test_no_lookahead[2020-06-30] PASSED             [ 42%]
+tests/test_features.py::test_fred_lag_respected PASSED                   [ 57%]
+tests/test_features.py::test_gpr_monthly_lag_days PASSED                 [ 71%]
+tests/test_features.py::test_event_features_window PASSED                [ 85%]
+tests/test_features.py::test_targets_toy PASSED                          [100%]
+
+============================== 7 passed in 1.39s ===============================

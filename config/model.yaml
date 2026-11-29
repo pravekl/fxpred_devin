@@ -1,0 +1,58 @@
+# All tunable model / calibration / plan values (spec v3). Code must read these, not hardcode.
+pairs:
+  USDGBP: {currency: USD, country: US, brent_feature: false, fee_estimate_pct: 0.0045}
+  INRGBP: {currency: INR, country: IN, brent_feature: true,  fee_estimate_pct: 0.0065}
+  NGNGBP: {currency: NGN, country: NG, brent_feature: true,  fee_estimate_pct: 0.0150}
+home: {currency: GBP, country: GB}
+fitted_horizons: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65]
+max_horizon_bd: 65
+max_deadline_days: 90
+history_years: 10
+
+vol:
+  ewma_lambda: 0.94
+  ridge_alpha: 1.0
+  rv_windows: [1, 5, 22]
+  train_min_obs: 500
+
+direction:
+  ridge_alpha: 10.0
+  gate_min_oos_r2: 0.0
+  gate_min_hit_rate: 0.52
+  walk_forward_refit_every_bd: 21
+  momentum_windows: [20, 60]
+  brent_change_window: 20
+
+calibration:
+  window_bd: 500
+  ngn_min_window_bd: 250
+  ngn_unification_date: "2023-06-14"   # CBN press release 14-06-2023, see data/manual/ngn_unification.md
+  quantiles: {q95: [0.025, 0.975], q80: [0.10, 0.90]}
+  per_h_max: 20                 # per pair x h for h <= 20
+  pooled_from_h: 10             # pooled across h >= 10 for h > 20
+  recalibrate_weekday: 0        # Monday
+  refit_every_bd: 5             # walk-forward model refit cadence
+  path_margin_bd: 70            # extra origins before the calibration window
+  coverage_monitor: {window: 60, low: 0.92, high: 0.98}
+
+evaluation:
+  test_years: 2
+  ngn_test_fraction: 0.40
+  coverage_targets: {q95: [0.92, 0.98], q80: [0.75, 0.85]}
+
+plan:
+  appetite: {cautious: 0.5, balanced: 1.0, relaxed: 1.5}
+  default_appetite: balanced
+  tol_clamp: [0.005, 0.15]
+  normal_drop_window_bd: 250
+  tranches: {min: 1, max: 8, default: 4}
+  high_sigma_quantile: 0.80
+  high_sigma_lookback_bd: 252
+  tilt: {improve: 0.55, worsen: 0.45, strength: 0.5}
+  holidays: {skip: true, home: {country: GB, subdiv: ENG}}   # tranches avoid UK + foreign-country public holidays
+
+app:
+  cache_ttl_seconds: 21600
+  outlook:
+    large_move: 0.02
+    horizons: [{bd: 5, label: 1 week}, {bd: 10, label: 2 weeks}, {bd: 21, label: 1 month}, {bd: 43, label: 2 months}, {bd: 65, label: 3 months}]

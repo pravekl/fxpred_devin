@@ -1,25 +1,40 @@
-"""FX Timing Monitor: plan a currency conversion before a deadline."""
+"""FX Timing Monitor (spec v3): plan converting USD, INR or NGN into GBP before a deadline."""
 from __future__ import annotations
 
+import copy
 import datetime as dt
+import importlib
+import json
+import logging
+import math
 import os
 import re
+from pathlib import Path
 
+from html import escape
+
+import duckdb
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
-from fx.data import FXDataError, fetch_history, list_currencies
-from fx.events import event_dates_for_pair, load_events
-from fx.model import coverage, estimate_event_mult, forecast_bands, weekly_ranges
-from fx.plan import make_plan
+import v3config
+from connectors import events_upcoming
 
 st.set_page_config(page_title="FX Timing Monitor", page_icon="💱", layout="wide")
 
-QUICK_PICKS = ["EUR", "INR", "CNY"]
-SYMBOLS = {"GBP": "£", "EUR": "€", "USD": "$", "INR": "₹", "CNY": "¥", "JPY": "¥"}
+CFG = v3config.load()
+MC = CFG["model"]
+PLAN_CFG = MC["plan"]
+ROOT = Path(__file__).resolve().parent
+PAIRS = {f"{v['currency']} → GBP": k for k, v in MC["pairs"].items()}
+SYMBOLS = {"GBP": "£", "USD": "$", "INR": "₹", "NGN": "₦"}
+DEFAULT_AMOUNT = {"USD": 10_000.0, "INR": 1_000_000.0, "NGN": 10_000_000.0}
+ISO3 = {"US": "USA", "GB": "GBR", "IN": "IND", "NG": "NGA"}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PRICE_LABEL = "Unlock full plan – £1.99"
+FRIENDLY_ERROR = "We couldn't build your forecast right now. Please try again in a few minutes."
+FIXTURE_ENV = "FX_BUNDLE_FIXTURE"  # dev only: JSON of synthetic bundles used if pipeline.api is not installed
+log = logging.getLogger("fx_app")
 
 
 def setting(name: str) -> str | None:
@@ -32,34 +47,358 @@ def setting(name: str) -> str | None:
         return None
 
 
-def money(amount: float, ccy: str) -> str:
-    sym = SYMBOLS.get(ccy)
-    return f"{sym}{amount:,.2f}" if sym else f"{amount:,.2f} {ccy}"
+def gbp(x: float) -> str:
+    return f"£{x:,.2f}"
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Fetching 10 years of daily rates…")
-def cached_history(base: str, quote: str) -> pd.Series:
-    return fetch_history(base, quote, years=10)
+def money(x: float, ccy: str) -> str:
+    return f"{SYMBOLS.get(ccy, '')}{x:,.2f}" if ccy in SYMBOLS else f"{x:,.2f} {ccy}"
 
 
-@st.cache_data(ttl=24 * 3600, show_spinner=False)
-def cached_currencies() -> list[str]:
-    return list_currencies()
+def fmt_date(d) -> str:
+    return pd.Timestamp(d).strftime("%d %b %Y")
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner=False)
-def cached_coverage(base: str, quote: str) -> float:
-    return coverage(cached_history(base, quote), h=10)
+# ---------------------------------------------------------------- model + plan (real modules, imported lazily)
+@st.cache_data(ttl=MC["app"]["cache_ttl_seconds"], show_spinner="Building your forecast…")
+def load_bundle(pair: str, groups: tuple[str, ...] | None = None, vol_kind: str = "harx") -> dict:
+    try:
+        api = importlib.import_module("pipeline.api")
+    except ImportError:
+        fixture = os.environ.get(FIXTURE_ENV)
+        if not fixture:
+            raise
+        bundle = json.loads(Path(fixture).read_text())["bundles"][pair]
+        return {**bundle, "_synthetic": True}
+    return api.get_forecast(pair, groups=list(groups) if groups is not None else None, vol_kind=vol_kind)
 
 
-@st.cache_data(show_spinner=False)
-def cached_events() -> pd.DataFrame:
-    return load_events()
+def run_plan(bundle: dict, amount: float, deadline: dt.date, tranches: int, appetite: str, cfg: dict) -> dict:
+    planner = importlib.import_module("planner")
+    return planner.make_plan(bundle, amount, deadline, int(tranches), appetite, cfg=cfg, today=dt.date.today())
+
+
+def friendly(fn, *args, **kwargs):
+    """Call fn; on any failure show a plain message (details go to the server log) and stop the page."""
+    try:
+        return fn(*args, **kwargs)
+    except Exception:
+        log.exception("forecast/plan failed")
+        st.error(FRIENDLY_ERROR)
+        st.stop()
+
+
+@st.cache_data(ttl=MC["app"]["cache_ttl_seconds"], show_spinner=False)
+def warehouse(sql: str, params: tuple = ()) -> pd.DataFrame:
+    """Read-only query on the DuckDB warehouse; empty frame if the file or table isn't there yet."""
+    path = Path(os.environ.get("WAREHOUSE_PATH", ROOT / "data" / "warehouse.duckdb"))
+    if not path.exists():
+        return pd.DataFrame()
+    try:
+        with duckdb.connect(str(path), read_only=True) as con:
+            return con.execute(sql, list(params)).df()
+    except Exception:
+        return pd.DataFrame()
+
+
+def deadline_day(bundle: dict, deadline: dt.date) -> dict:
+    days = [d for d in bundle["days"] if pd.Timestamp(d["date"]).date() <= deadline]
+    return days[-1] if days else bundle["days"][0]
+
+
+# ---------------------------------------------------------------- result sections
+GREEN, RED = "#1a7f37", "#cf222e"
+OUTLOOK_COLOURS = [("2%+ cheaper", "#8bb4e3", "#0b1f45"), ("Slightly cheaper", "#d6e4f5", "#0b1f45"),
+                   ("Slightly more expensive", "#5f7393", "#ffffff"), ("2%+ more expensive", "#0b1f45", "#ffffff")]
+CSS = (
+    "<style>"
+    ".fx-snap{display:flex;gap:48px;flex-wrap:wrap;padding:6px 4px}"
+    ".fx-snap .k{font-size:.9rem;opacity:.75}.fx-snap .v{font-size:2.3rem;font-weight:700;line-height:1.2}"
+    ".fx-tbl th.grp{text-align:center;border-bottom:2px solid rgba(128,128,128,.35)}"
+    ".fx-tbl .ev{opacity:.7;font-size:.78rem}"
+    ".fx-tbl td.evc{text-align:left;width:45%}.fx-tbl td.evc .fx-ev{margin-top:0}"
+    ".fx-do{font-size:1.15rem;margin:2px 0 10px}"
+    ".fx-steps{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}"
+    ".fx-step{display:grid;grid-template-columns:minmax(130px,1fr) 2fr minmax(120px,1fr);align-items:center;"
+    "gap:10px;border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px 16px}"
+    ".fx-step.now{border:2px solid #1a7f37;background:rgba(26,127,55,.08)}"
+    ".fx-step .w{font-weight:700}.fx-step .w small{display:block;font-weight:400;opacity:.65}"
+    ".fx-step .a{font-size:1.45rem;font-weight:700}.fx-step .g{text-align:right;opacity:.8;font-size:.9rem}"
+    ".fx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:4px 0 14px}"
+    ".fx-cell{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px 12px;line-height:1.35}"
+    ".fx-cell .d{font-weight:700;font-size:1rem}.fx-cell .s,.fx-ev .s{opacity:.7;font-size:.72rem}"
+    ".fx-cell .lbl{opacity:.65;font-size:.72rem;margin-top:8px;text-transform:uppercase;letter-spacing:.03em}"
+    ".fx-cell .big{font-size:1.35rem}"
+    ".fx-ev{margin-top:8px;padding:5px 8px;border-radius:8px;font-size:.78rem;line-height:1.3}"
+    ".fx-ev.High{background:rgba(207,34,46,.10);border-left:3px solid #cf222e}"
+    ".fx-ev.Medium{background:rgba(212,167,44,.14);border-left:3px solid #d4a72c}"
+    ".fx-more summary{cursor:pointer;font-size:.75rem;margin-top:6px;color:#0969da}"
+    ".fx-row .evs{grid-column:2/4;margin-top:-6px}.fx-row .evs .fx-ev{display:inline-block;margin-right:6px}"
+    ".fx-tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin-bottom:8px}"
+    ".fx-tbl th,.fx-tbl td{padding:6px 10px;border-bottom:1px solid rgba(128,128,128,.25);text-align:right}"
+    ".fx-tbl th:first-child,.fx-tbl td:first-child{text-align:left}.fx-tbl tr.tot td{font-weight:700}"
+    f".up{{color:{GREEN};font-weight:600}}.down{{color:{RED};font-weight:600}}"
+    ".fx-row{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;margin:10px 0}"
+    ".fx-bar{display:flex;height:32px;border-radius:8px;overflow:hidden;font-size:.82rem;font-weight:600}"
+    ".fx-bar div{display:flex;align-items:center;justify-content:center}"
+    ".fx-r{text-align:right;font-size:.85rem;line-height:1.3}"
+    ".fx-leg{font-size:.82rem;opacity:.85}.fx-leg span{display:inline-block;width:12px;height:12px;"
+    "border-radius:3px;margin:0 5px 0 14px;vertical-align:middle}"
+    "</style>"
+)
+
+
+def html(s: str) -> None:
+    """Raw HTML block; '$' is entity-escaped so Streamlit doesn't treat it as LaTeX."""
+    st.markdown(s.replace("$", "&#36;"), unsafe_allow_html=True)
+
+
+def md(s: str) -> str:
+    return s.replace("$", "\\$")
+
+
+def per_gbp(rate: float, ccy: str) -> str:
+    """Foreign currency per £1 for a GBP-per-foreign rate."""
+    x = 1.0 / rate
+    return f"{SYMBOLS.get(ccy, '')}{x:,.3f}"
+
+
+def gbp0(x: float) -> str:
+    return f"£{x:,.0f}"
+
+
+def diff(x: float, digits: int = 0) -> str:
+    cls, sign = ("up", "+") if x >= 0 else ("down", "−")
+    return f'<span class="{cls}">{sign}£{abs(x):,.{digits}f}</span>'
+
+
+def by_date(bundle: dict) -> dict:
+    return {str(d["date"])[:10]: d for d in bundle["days"]}
+
+
+def parse_amount(text: str) -> float | None:
+    text = text.strip()
+    if not re.fullmatch(r"(\d+|\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})(\.\d+)?", text):
+        return None
+    try:
+        x = float(text.replace(",", ""))
+    except ValueError:
+        return None
+    return x if x > 0 and x == x and x != float("inf") else None
+
+
+@st.cache_data(ttl=MC["app"]["cache_ttl_seconds"], show_spinner=False)
+def upcoming_events(pair: str) -> pd.DataFrame:
+    df = warehouse("SELECT * FROM events_upcoming")
+    if df.empty:
+        try:
+            df = events_upcoming.load()
+        except Exception:
+            log.exception("upcoming events unavailable")
+            return pd.DataFrame()
+    return events_upcoming.for_pair(df.fillna(""), pair)
+
+
+def event_chips(evs: pd.DataFrame) -> str:
+    """Most important event in full; the rest behind 'See more'."""
+    if evs is None or evs.empty:
+        return ""
+    def chip(r) -> str:
+        return (f'<div class="fx-ev {escape(r["impact_prior"])}" title="{escape(r.get("ui_detail", ""))}">'
+                f'{escape(r["title"])}</div>')
+    rows = [r for _, r in evs.iterrows()]
+    more = "".join(chip(r) for r in rows[1:])
+    more = f'<details class="fx-more"><summary>See more ({len(rows) - 1})</summary>{more}</details>' if more else ""
+    return chip(rows[0]) + more
+
+
+def events_between(evs: pd.DataFrame, start: dt.date, end: dt.date) -> pd.DataFrame:
+    if evs is None or evs.empty:
+        return pd.DataFrame()
+    bd = pd.to_datetime(evs["bday"]).dt.date
+    return evs[(bd > start) & (bd <= end)].sort_values(["_rank", "_breadth", "_conf"], ascending=False)
+
+
+def calendar(bundle: dict, amount: float, ccy: str, evs: pd.DataFrame) -> None:
+    today_gbp = amount * bundle["spot"]
+    cells = []
+    for d in [d for d in bundle["days"] if pd.Timestamp(d["date"]).date() > dt.date.today()][:10]:
+        day = pd.Timestamp(d["date"]).date()
+        lo, hi = amount * d["lo95"] - today_gbp, amount * d["hi95"] - today_gbp
+        chips = event_chips(events_between(evs, day - dt.timedelta(days=1), day))
+        cells.append(f'<div class="fx-cell"><div class="d">{day:%a} {fmt_date(day)}</div>'
+                     f'<div class="lbl">Low (95%)</div><div class="big">{diff(lo)}</div>'
+                     f'<div class="lbl">High (95%)</div><div class="big">{diff(hi)}</div>{chips}</div>')
+    st.markdown(md(f"**Next 10 business days** · gain/loss vs {gbp(today_gbp)} today"))
+    html(f'{CSS}<div class="fx-cards">{"".join(cells)}</div>')
+    if cells:
+        weekly(bundle, amount, evs, day)
+
+
+def weekly(bundle: dict, amount: float, evs: pd.DataFrame, after: dt.date) -> None:
+    """One row per later week (to the 90-day horizon), valued at the week's last forecast day."""
+    today_gbp = amount * bundle["spot"]
+    weeks: dict = {}
+    for d in bundle["days"]:
+        day = pd.Timestamp(d["date"]).date()
+        if day > after:
+            weeks[day - dt.timedelta(days=day.weekday())] = (day, d)
+    rows = []
+    for mon, (end, d) in weeks.items():
+        lo, hi = amount * d["lo95"] - today_gbp, amount * d["hi95"] - today_gbp
+        chips = event_chips(events_between(evs, max(mon - dt.timedelta(days=3), after), end))
+        rows.append(f"<tr><td>{fmt_date(mon)}</td><td>{diff(lo)}</td><td>{diff(hi)}</td>"
+                    f'<td class="evc">{chips}</td></tr>')
+    if rows:
+        head = "<tr><th>Week of</th><th>Low (95%)</th><th>High (95%)</th><th>Events</th></tr>"
+        st.markdown(md(f"**Following weeks** · gain/loss vs {gbp(today_gbp)} today, at the end of each week"))
+        html(f'{CSS}<table class="fx-tbl">{head}{"".join(rows)}</table>')
+
+
+def snapshot(bundle: dict, amount: float, ccy: str) -> None:
+    fee = amount * bundle["spot"] * MC["pairs"][bundle["pair"]]["fee_estimate_pct"]
+    with st.container(border=True):
+        html(f'{CSS}<div class="fx-snap"><div><div class="k">Rate today</div>'
+             f'<div class="v">£1 = {per_gbp(bundle["spot"], ccy)}</div></div>'
+             f'<div><div class="k">You get today for {money(amount, ccy)}</div>'
+             f'<div class="v">{gbp(amount * bundle["spot"])}</div></div></div>')
+        st.caption(md(f"Rate dated {fmt_date(bundle['spot_date'])}. Before fees (est. {gbp(fee)})."))
+
+
+def plan_table(bundle: dict, plan: dict, ccy: str, deadline: dt.date) -> None:
+    spot, days = bundle["spot"], by_date(bundle)
+    steps = []
+    now = plan["convert_now_amount"]
+    if now > 0:
+        steps.append(("now", "Today", money(now, ccy), f"You get {gbp0(now * spot)}"))
+    for t in plan["tranches"]:
+        d, a = days.get(str(t["date"])[:10]), t["amount"]
+        if d is not None:
+            day = pd.Timestamp(t["date"]).date()
+            steps.append(("", f"{day:%a} {fmt_date(day)}", money(a, ccy),
+                          f"You get {gbp0(a * d['lo95'])}–{gbp0(a * d['hi95'])}"))
+    later = sum(t["amount"] for t in plan["tranches"])
+    n = len(plan["tranches"])
+    do = (f"Convert <b>{money(now, ccy)} today</b>" if now > 0 else "Convert <b>nothing today</b>")
+    if n:
+        last = max(pd.Timestamp(t["date"]).date() for t in plan["tranches"])
+        do += f", then <b>{money(later, ccy)}</b> in {n} part{'s' * (n > 1)} by {fmt_date(last)}."
+    rows = "".join(f'<div class="fx-step {c}"><div class="w">Step {i}<small>{w}</small></div>'
+                   f'<div class="a">Convert {amt}</div><div class="g">{g}</div></div>'
+                   for i, (c, w, amt, g) in enumerate(steps, 1))
+    st.markdown("**What to do**")
+    html(f'{CSS}<div class="fx-do">{do}</div><div class="fx-steps">{rows}</div>')
+
+
+def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date, amount: float) -> None:
+    if plan.get("opportunity"):
+        st.success("**Opportunity:** today's rate is better than yesterday's 1-day forecast high (P90).")
+    d = plan["direction"]
+    with st.container(border=True):
+        line = d["label"].rstrip()
+        line += "" if line.endswith((".", "!", "?")) else "."
+        if d.get("gate_on"):
+            line += (f" This signal was right {d['hit_rate']:.0%} of the time over the last "
+                     f"{MC['evaluation']['test_years']} years.")
+        plan_table(bundle, plan, ccy, deadline)
+        st.caption(line)
+        calendar(bundle, amount, ccy, upcoming_events(bundle["pair"]))
+    cw = bundle.get("calibration_window") or {}
+    if cw.get("post_unification_only"):
+        unif = MC["calibration"]["ngn_unification_date"]
+        st.info(f"NGN: this model uses only data from after the naira's unification on "
+                f"{fmt_date(unif)}; its ranges are calibrated on the last {cw.get('n', '?')} business days "
+                f"(from {fmt_date(cw['start'])}).")
+
+
+def _phi(x: float) -> float:
+    return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+
+
+def outlook_probs(d: dict, spot: float, large: float) -> list[float]:
+    """P(£1 costs 2%+ less, slightly less, slightly more, 2%+ more) from the day's calibrated 95% band."""
+    lo, hi = math.log(d["lo95"] / spot), math.log(d["hi95"] / spot)
+    c, s = (lo + hi) / 2, max((hi - lo) / (2 * 1.959964), 1e-12)
+    dearer = 1 - d["p_improve"]  # model's calibrated P(rate falls), i.e. £1 costs more foreign currency
+    dearer_large = min(_phi((-math.log(1 + large) - c) / s), dearer)
+    cheaper_large = min(1 - _phi((-math.log(1 - large) - c) / s), 1 - dearer)
+    return [cheaper_large, 1 - dearer - cheaper_large, dearer - dearer_large, dearer_large]
+
+
+def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date) -> None:
+    ocfg = MC["app"]["outlook"]
+    large = float(ocfg["large_move"])
+    by_h = {d["h"]: d for d in bundle["days"]}
+    dl = deadline_day(bundle, deadline)
+    rows = [(r["bd"], r["label"], False) for r in ocfg["horizons"] if r["bd"] < dl["h"] and r["bd"] in by_h]
+    near = "" if pd.Timestamp(dl["date"]).date() == deadline else " (nearest forecast day)"
+    rows.append((dl["h"], f"Deadline<br><small>{fmt_date(dl['date'])}{near}</small>", True))
+    st.markdown(f"**Outlook: will £1 cost more or less {ccy} than today?**")
+    st.caption(f"Chance that £1 costs more {ccy} than today (bad for you) at each date. "
+               f"A large move is {large:.0%} or more.")
+    out, evs, prev = [], upcoming_events(bundle["pair"]), dt.date.today()
+    for h, label, bold in rows:
+        d = by_h[h]
+        day = pd.Timestamp(d["date"]).date()
+        chips, prev = event_chips(events_between(evs, prev, day)), day
+        probs = outlook_probs(d, bundle["spot"], large)
+        segs = "".join(
+            f'<div style="width:{p * 100:.2f}%;background:{bg};color:{fg}">{f"{p:.0%}" if p >= 0.06 else ""}</div>'
+            for p, (_, bg, fg) in zip(probs, OUTLOOK_COLOURS))
+        w = "font-weight:700" if bold else ""
+        out.append(f'<div class="fx-row"><div style="{w}">{label}</div><div class="fx-bar">{segs}</div>'
+                   f'<div class="fx-r" style="{w}">{probs[2] + probs[3]:.0%} more expensive ·<br>'
+                   f"{gbp0(amount * d['lo95'])}–{gbp0(amount * d['hi95'])}</div>"
+                   f'{f"<div class=evs>{chips}</div>" if chips else ""}</div>')
+    legend = "".join(f'<span style="background:{bg}"></span>{name}' for name, bg, _ in OUTLOOK_COLOURS)
+    html(f'{CSS}{"".join(out)}<div class="fx-leg">{legend}</div>')
+
+
+def admin(pair: str, amount: float, deadline: dt.date, tranches: int, appetite: str) -> None:
+    st.subheader("Admin")
+    all_groups = list(CFG["features"]["groups"])
+    with st.form("admin"):
+        groups = st.multiselect("Feature groups in the volatility model", all_groups, default=all_groups)
+        cols = st.columns(len(PLAN_CFG["appetite"]))
+        mults = {k: c.number_input(f"{k} multiplier", 0.0, 5.0, float(v), 0.1)
+                 for c, (k, v) in zip(cols, PLAN_CFG["appetite"].items())}
+        st.form_submit_button("Re-run")
+    cfg = copy.deepcopy(CFG)
+    cfg["model"]["plan"]["appetite"] = mults
+    sel = None if set(groups) == set(all_groups) else tuple(sorted(groups))
+    harx = friendly(load_bundle, pair, sel, "harx")
+    ewma = friendly(load_bundle, pair, None, "ewma")
+    plans = {name: friendly(run_plan, b, amount, deadline, tranches, appetite, cfg)
+             for name, b in (("HAR-X (selected groups)", harx), ("EWMA baseline", ewma))}
+    rows = {}
+    for (name, p), b in zip(plans.items(), (harx, ewma)):
+        d = deadline_day(b, deadline)
+        rows[name] = {"model": b.get("model"), "sigma at deadline": f"{d['sigma']:.4f}",
+                      "low 95% (£)": gbp(p["lo95_gbp"]), "most likely (£)": gbp(p["p50_gbp"]),
+                      "high 95% (£)": gbp(p["hi95_gbp"]), "tolerance": f"{p['tol']:.1%}",
+                      "convert now": f"{p['convert_now_share']:.0%}", "combined worst case": f"{p['worst_case_95']:.1%}"}
+    st.markdown("**HAR-X vs EWMA baseline**")
+    st.dataframe(pd.DataFrame(rows), width="stretch")
+    st.markdown("**Contributions (selected groups)**")
+    st.json(harx.get("contributions") or {})
+    try:
+        trace = importlib.import_module("pipeline.trace").make_trace(harx)
+        st.download_button("Download trace JSON", json.dumps(trace, indent=1, default=str),
+                           file_name=f"trace_{pair}_{harx.get('as_of')}.json", mime="application/json")
+    except Exception:
+        log.exception("trace failed")
+        st.info("Trace export isn't available right now.")
 
 
 # ---------------------------------------------------------------- login (mocked)
-st.title("FX Timing Monitor")
-st.caption("Plan a currency conversion before a deadline with honest, probabilistic ranges.")
+h_title, h_email, h_out = st.columns([8, 3, 1], vertical_alignment="center")
+h_title.title("FX Timing Monitor")
+if "email" in st.session_state:
+    h_email.markdown(f"<div style='text-align:right'>{st.session_state['email']}</div>", unsafe_allow_html=True)
+    if h_out.button("Sign out"):
+        st.session_state.clear()
+        st.rerun()
+st.caption("Plan converting money into pounds before a deadline, with honest ranges instead of predictions.")
 
 if "email" not in st.session_state:
     with st.form("login"):
@@ -74,88 +413,38 @@ if "email" not in st.session_state:
             st.error("Please enter a valid email address.")
     st.stop()
 
-with st.sidebar:
-    st.write(f"Signed in as **{st.session_state['email']}**")
-    st.caption("Demo: authentication mocked.")
-    if st.button("Sign out"):
-        st.session_state.clear()
-        st.rerun()
 
 # ---------------------------------------------------------------- inputs
-try:
-    currencies = cached_currencies()
-except FXDataError as exc:
-    st.error(f"Couldn't load the currency list from the FX data provider. Please try again shortly. ({exc})")
-    st.stop()
-
-st.session_state.setdefault("quote", "INR" if "INR" in currencies else currencies[0])
-
-
-def _pick(code: str) -> None:
-    st.session_state["quote"] = code
-
-
 st.subheader("1. Your conversion")
-c1, c2, c3 = st.columns([1, 1, 2])
-base = c1.selectbox("From (base)", currencies, index=currencies.index("GBP") if "GBP" in currencies else 0)
-quote_options = [c for c in currencies if c != base]
-if st.session_state["quote"] not in quote_options:
-    st.session_state["quote"] = quote_options[0]
-quote = c2.selectbox("To (quote)", quote_options, key="quote")
-with c3:
-    st.write("Quick picks")
-    qcols = st.columns(len(QUICK_PICKS))
-    for col, code in zip(qcols, QUICK_PICKS):
-        col.button(code, on_click=_pick, args=(code,), disabled=code == base, width="stretch")
-
 today = dt.date.today()
-c4, c5, c6 = st.columns(3)
-amount = c4.number_input(f"Amount ({base})", min_value=1.0, value=10_000.0, step=500.0, format="%.2f")
-deadline = c5.date_input(
-    "Deadline", value=today + dt.timedelta(days=30),
-    min_value=today + dt.timedelta(days=1), max_value=today + dt.timedelta(days=90),
-)
-with c6:
-    mode = st.radio("How to convert", ["Single transaction", "Tranches"], horizontal=True)
-    tranches = st.number_input("Number of tranches", 2, 10, 4) if mode == "Tranches" else 1
-    st.checkbox("Repeat", disabled=True, help="Coming soon")
-
-# ---------------------------------------------------------------- data + model
-try:
-    history = cached_history(base, quote)
-except FXDataError as exc:
-    st.error(f"Couldn't get rates for {base}/{quote}: {exc}")
+tr = PLAN_CFG["tranches"]
+appetites = list(PLAN_CFG["appetite"])
+c1, c2, c3 = st.columns(3)
+pair = PAIRS[c1.selectbox("Currency pair", list(PAIRS))]
+ccy = MC["pairs"][pair]["currency"]
+amount = parse_amount(c2.text_input(f"Amount ({ccy})", value=f"{DEFAULT_AMOUNT.get(ccy, 10_000.0):,.0f}",
+                                    key=f"amount_{ccy}"))
+if amount is None:
+    st.error("Please enter a positive amount, e.g. 10,000.")
     st.stop()
-except Exception:
-    st.error("Something went wrong fetching FX data. Please try again in a minute.")
-    st.stop()
+c2.caption(md(money(amount, ccy)))
+deadlines = [today + dt.timedelta(days=i) for i in range(1, MC["max_deadline_days"] + 1)]
+deadline = c3.selectbox("Deadline", deadlines, index=min(29, len(deadlines) - 1), format_func=fmt_date)
+c4, c5 = st.columns(2)
+tranches = c4.number_input("Number of tranches", tr["min"], tr["max"], tr["default"])
+appetite = c5.radio("Risk appetite (optional)", appetites, index=None, horizontal=True, format_func=str.capitalize,
+                    help=f"Leave blank to use {PLAN_CFG['default_appetite']}.") or PLAN_CFG["default_appetite"]
 
-try:
-    events_df = cached_events()
-    pair_events = event_dates_for_pair(events_df, base, quote)
-except Exception:
-    st.warning("Event calendar unavailable; bands shown without event-day widening.")
-    events_df = pd.DataFrame(columns=["date", "event", "currency", "source_url"])
-    pair_events = []
+bundle = friendly(load_bundle, pair)
+if bundle.get("_synthetic"):
+    st.warning("SYNTHETIC DATA: demo bundle, not a real forecast.")
 
-last_date = history.index[-1].normalize()
-past_events = [d for d in pair_events if d <= last_date]
-future_events = [d for d in pair_events if d > last_date]
-event_mult = estimate_event_mult(history, past_events)
-horizon = (pd.Timestamp(today + dt.timedelta(days=90)) - last_date).days
-bands = forecast_bands(history, event_dates=future_events, horizon_days=horizon, event_mult=event_mult)
-spot = float(history.iloc[-1])
-
-# ---------------------------------------------------------------- free teaser
 st.subheader("2. Snapshot")
-weeks = weekly_ranges(bands)
-next_week = weeks[weeks["week_start"] > last_date - pd.Timedelta(days=last_date.day_of_week)].iloc[0]
-t1, t2 = st.columns(2)
-t1.metric(f"Current rate (1 {base} → {quote})", f"{spot:,.4f}", help=f"ECB reference rate for {last_date:%d %b %Y}")
-t2.metric(
-    f"Next week ({next_week['week_start']:%d %b}) likely range, P10–P90",
-    f"{next_week['low']:,.4f} – {next_week['high']:,.4f}",
-)
+snapshot(bundle, amount, ccy)
+
+if st.query_params.get("admin") == "1":
+    admin(pair, amount, deadline, int(tranches), appetite)
+    st.stop()
 
 # ---------------------------------------------------------------- paywall
 paid = (
@@ -165,7 +454,7 @@ paid = (
 )
 if not paid:
     st.subheader("3. Full plan")
-    st.info("Unlock the full forecast chart, daily and weekly ranges, and your tranche schedule.")
+    st.info("Unlock your plan: expected pounds at your deadline, realistic worst case, and a tranche schedule.")
     link = setting("STRIPE_PAYMENT_LINK")
     if link:
         st.link_button(PRICE_LABEL, link, type="primary")
@@ -179,81 +468,7 @@ if not paid:
 
 # ---------------------------------------------------------------- results
 st.subheader("3. Your plan")
-deadline_ts = pd.Timestamp(deadline)
-to_deadline = bands[bands.index <= deadline_ts]
-
-fig = go.Figure()
-hist = history[history.index >= last_date - pd.Timedelta(days=180)]
-fig.add_trace(go.Scatter(x=hist.index, y=hist.values, name="History", line=dict(color="#1f77b4")))
-fx_idx = [last_date] + list(to_deadline.index)
-fig.add_trace(go.Scatter(x=fx_idx, y=[spot] + list(to_deadline["p90"]), name="P90",
-                         line=dict(width=0), showlegend=False, hoverinfo="skip"))
-fig.add_trace(go.Scatter(x=fx_idx, y=[spot] + list(to_deadline["p10"]), name="P10–P90 band",
-                         fill="tonexty", fillcolor="rgba(255,127,14,0.25)", line=dict(width=0)))
-fig.add_trace(go.Scatter(x=fx_idx, y=[spot] + list(to_deadline["p50"]), name="P50 (today's rate)",
-                         line=dict(color="#ff7f0e", dash="dash")))
-ev_window = events_df[(events_df["date"] > last_date) & (events_df["date"] <= deadline_ts)
-                      & events_df["date"].isin(future_events)]
-for i, (date, grp) in enumerate(ev_window.groupby("date")):
-    fig.add_shape(type="line", x0=date, x1=date, y0=0, y1=1, yref="paper", line=dict(dash="dot", color="grey"))
-    fig.add_annotation(x=date, y=1 if i % 2 == 0 else 0.45, yref="paper", text=" / ".join(grp["event"]),
-                       showarrow=False,
-                       textangle=-90, xanchor="right", yanchor="top", font=dict(size=10))
-fig.update_layout(height=480, margin=dict(t=30, b=10), yaxis_title=f"{quote} per {base}",
-                  legend=dict(orientation="h", y=-0.15), hovermode="x unified")
-st.plotly_chart(fig, width="stretch")
-
-c7, c8 = st.columns(2)
-with c7:
-    st.markdown("**Next 10 business days**")
-    daily = bands.head(10).copy()
-    daily.index = daily.index.strftime("%a %d %b")
-    st.dataframe(daily.round(4), width="stretch")
-with c8:
-    st.markdown("**Weekly ranges to your deadline**")
-    wk = weekly_ranges(to_deadline).head(13) if not to_deadline.empty else weeks.head(1)
-    wk["week_start"] = wk["week_start"].dt.strftime("%d %b %Y")
-    st.dataframe(wk.round(4).set_index("week_start"), width="stretch")
-
-try:
-    plan, at_risk = make_plan(bands, amount, deadline_ts, tranches=int(tranches), event_dates=future_events)
-except ValueError as exc:
-    st.error(f"Couldn't build a plan: {exc}")
-    st.stop()
-
-c9, c10 = st.columns([2, 1])
-with c9:
-    st.markdown("**Suggested conversion schedule** (event days avoided)")
-    show = plan.copy()
-    show.index = show.index.strftime("%a %d %b %Y")
-    show["amount"] = show["amount"].map(lambda v: money(v, base))
-    st.dataframe(show, width="stretch")
-    if len(plan) < tranches:
-        st.caption(f"Only {len(plan)} non-event business day(s) before the deadline, "
-                   f"so the plan uses {len(plan)} tranche(s) instead of {int(tranches)}.")
-c10.metric("Money at risk if you wait to the deadline", money(at_risk, base),
-           help="Amount × (1 − P10/P50) at the deadline: the shortfall in a bad-but-plausible (1-in-10) case.")
-
-with st.expander("How this works / model honesty"):
-    cov = cached_coverage(base, quote)
-    st.markdown(
-        f"""
-- **P50 is a random walk:** the central line is simply today's rate ({spot:,.4f}). We do not predict direction.
-- **Bands come from EWMA volatility:** daily variance is an exponentially weighted average of squared daily
-  log returns (λ = 0.94) on 10 years of ECB reference rates. P10/P90 = spot × exp(∓1.2816 × cumulative σ).
-- **Event days widen the bands:** on scheduled central-bank decisions and CPI releases for {base}, {quote}
-  or USD, that day's variance is multiplied by the estimated event multiplier squared.
-  Estimated multiplier for {base}/{quote}: **{event_mult:.2f}×** (from {len(past_events)} past events in the
-  calendar; 1.00 means too few past events or no measurable effect).
-- **Backtest:** over the last 500 days, the realised 10-day move stayed inside the 80% band
-  **{cov:.1%}** of the time (target 80%).
-- Rates are ECB reference rates via the Frankfurter API, last updated {last_date:%d %b %Y}.
-
-**Not financial advice.**
-"""
-    )
-    if not ev_window.empty:
-        st.markdown("**Events before your deadline**")
-        st.dataframe(ev_window.assign(date=ev_window["date"].dt.strftime("%d %b %Y")),
-                     hide_index=True, width="stretch",
-                     column_config={"source_url": st.column_config.LinkColumn("source")})
+plan = friendly(run_plan, bundle, amount, deadline, int(tranches), appetite, CFG)
+result_card(bundle, plan, ccy, deadline, amount)
+with st.expander("See details"):
+    details(bundle, plan, amount, ccy, deadline)
