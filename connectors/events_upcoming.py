@@ -18,9 +18,10 @@ def load(path=None) -> pd.DataFrame:
 
 
 def fetch(since=None, con=None) -> int:
+    df = load()  # validate before replacing the stored schedule
     con = con or connect()
     con.execute("DROP TABLE IF EXISTS events_upcoming")
-    return upsert(con, "events_upcoming", load(), ["event_id", "pair"])
+    return upsert(con, "events_upcoming", df, ["event_id", "pair"])
 
 
 def last_data_date(con):
