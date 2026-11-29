@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib
+import re
 import sys
 import traceback
 
@@ -28,7 +29,8 @@ def run_all(con=None, names=CONNECTORS, since=None) -> dict[str, str]:
                 rows, status = 0, "disabled"
         except Exception as exc:  # noqa: BLE001 - isolate connector failures
             traceback.print_exc()
-            rows, status = 0, f"error: {type(exc).__name__}: {exc}"[:500]
+            msg = re.sub(r"((?:api_)?key|token)=[^&\s]+", r"\1=***", str(exc), flags=re.I)
+            rows, status = 0, f"error: {type(exc).__name__}: {msg}"[:500]
         last = getattr(mod, "last_data_date", lambda c: None)(con)
         record_health(con, name, last, rows, status)
         results[name] = status

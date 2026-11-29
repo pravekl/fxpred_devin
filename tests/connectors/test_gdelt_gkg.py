@@ -50,3 +50,18 @@ def test_doc_429_falls_back_to_gkg(tmp_path, monkeypatch):
     assert gdelt_doc.fetch(con=con, today=date(2026, 11, 29)) == 3
     assert seen["args"] == (None, date(2026, 11, 29), gdelt_doc.GKG_BACKFILL_DAYS)
     assert "GKG" in gdelt_doc.STATUS
+
+
+
+def test_run_all_redacts_keys_in_errors(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    from connectors import run_all as ra
+
+    def bad(since=None, con=None):
+        raise RuntimeError("400 for url: https://api.x/obs?series_id=V&api_key=SECRET123&file_type=json")
+
+    monkeypatch.setitem(sys.modules, "connectors.fakebad", types.SimpleNamespace(fetch=bad))
+    res = ra.run_all(con=_db.connect(tmp_path / "w.duckdb"), names=["fakebad"])
+    assert "SECRET123" not in res["fakebad"] and "api_key=***" in res["fakebad"]
