@@ -157,7 +157,7 @@ def by_date(bundle: dict) -> dict:
 
 def parse_amount(text: str) -> float | None:
     text = text.strip()
-    if not re.fullmatch(r"\d+(\.\d+)?|\d{1,3}(,\d{3})+(\.\d+)?", text):
+    if not re.fullmatch(r"(\d+|\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})(\.\d+)?", text):
         return None
     try:
         x = float(text.replace(",", ""))
