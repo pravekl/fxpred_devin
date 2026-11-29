@@ -57,7 +57,7 @@ def test_paywall_blocks_until_paid():
     assert "Your plan" not in text(at)
     assert any("Unlock" in b.label for b in at.button)
     next(b for b in at.button if b.label == "I've completed payment").click().run()
-    assert 'class="fx-tbl"' in text(at)
+    assert 'class="fx-step' in text(at)
 
 
 def test_query_param_paid_unlocks():
@@ -65,7 +65,7 @@ def test_query_param_paid_unlocks():
     at.session_state["email"] = "a@b.com"
     at.query_params["paid"] = "1"
     at.run()
-    assert 'class="fx-tbl"' in text(at)
+    assert 'class="fx-step' in text(at)
 
 
 @pytest.mark.parametrize("pair", ["USDGBP", "INRGBP", "NGNGBP"])
@@ -79,7 +79,8 @@ def test_result_card_sentences(pair):
     assert "mid-market" not in t.lower() and "dearer" not in t.lower()
     assert "most likely" not in t.lower() and "worst realistic" not in t.lower()
     assert t.count('class="fx-cell"') == 10 and "Low (95%)" in t and "High (95%)" in t
-    assert "<th>£1 =</th>" not in t and 'class="fx-tbl"' in t and "Total" in t
+    assert "<th>£1 =</th>" not in t and 'class="fx-step' in t and "What to do" in t
+    assert "Protect" not in t and "wider than 95%" not in t and "Right: chance" not in t
     assert re.search(r"\d\d \w{3} \d{4}", t)
     hit_line = "This signal was right 56% of the time over the last 2 years."
     assert (hit_line in t) == (pair == "INRGBP")  # gate ON only in the INR fixture
@@ -94,17 +95,17 @@ def test_banners():
     usd = run()
     plan = app_fakes.make_plan(app_fakes.fixture_bundle("USDGBP"), 10_000,
                                dt.date.today() + dt.timedelta(days=30), 4, "balanced")
-    assert any("Protect" in w.value for w in usd.warning) == plan["protect"]
+    now = plan["convert_now_amount"]
+    assert (f"${now:,.2f} today" in text(usd)) == (now > 0)
+    assert not any("Protect" in w.value for w in usd.warning)
 
 
 def test_details_and_why_tables():
     at = run()
     labels = [e.label for e in at.expander]
-    assert "See details" in labels and "Why this forecast" in labels
-    cols = [list(df.value.columns) for df in at.dataframe]
+    assert "See details" in labels and "Why this forecast" not in labels
     assert text(at).count('class="fx-row"') >= 2 and "2%+ more expensive" in text(at)
-    assert any("Feature group" in c for c in cols)
-    assert "context, not used in the model" in text(at)
+    assert "Feature group" not in text(at)
 
 
 def test_no_charts_and_no_plotly():
