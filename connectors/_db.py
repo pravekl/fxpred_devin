@@ -22,6 +22,7 @@ def upsert(con: duckdb.DuckDBPyConnection, table: str, df: pd.DataFrame, keys: l
     """Insert df into table, replacing rows with the same key columns. Creates the table if needed."""
     if df.empty:
         return 0
+    con = con.cursor()  # isolated from any unfinished result on the caller's connection
     con.register("_incoming", df)
     con.execute(f"CREATE TABLE IF NOT EXISTS {table} AS SELECT * FROM _incoming LIMIT 0")
     cond = " AND ".join(f"t.{k} IS NOT DISTINCT FROM i.{k}" for k in keys)
