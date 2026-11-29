@@ -1,25 +1,36 @@
-"""FX Timing Monitor: plan a currency conversion before a deadline."""
+"""FX Timing Monitor (spec v3): plan converting USD, INR or NGN into GBP before a deadline."""
 from __future__ import annotations
 
+import copy
 import datetime as dt
+import importlib
+import json
+import logging
 import os
 import re
+from pathlib import Path
 
+import duckdb
 import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
 
-from fx.data import FXDataError, fetch_history, list_currencies
-from fx.events import event_dates_for_pair, load_events
-from fx.model import coverage, estimate_event_mult, forecast_bands, weekly_ranges
-from fx.plan import make_plan
+import v3config
 
 st.set_page_config(page_title="FX Timing Monitor", page_icon="💱", layout="wide")
 
-QUICK_PICKS = ["EUR", "INR", "CNY"]
-SYMBOLS = {"GBP": "£", "EUR": "€", "USD": "$", "INR": "₹", "CNY": "¥", "JPY": "¥"}
+CFG = v3config.load()
+MC = CFG["model"]
+PLAN_CFG = MC["plan"]
+ROOT = Path(__file__).resolve().parent
+PAIRS = {f"{v['currency']} → GBP": k for k, v in MC["pairs"].items()}
+SYMBOLS = {"GBP": "£", "USD": "$", "INR": "₹", "NGN": "₦"}
+DEFAULT_AMOUNT = {"USD": 10_000.0, "INR": 1_000_000.0, "NGN": 10_000_000.0}
+ISO3 = {"US": "USA", "GB": "GBR", "IN": "IND", "NG": "NGA"}
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PRICE_LABEL = "Unlock full plan – £1.99"
+FRIENDLY_ERROR = "We couldn't build your forecast right now. Please try again in a few minutes."
+FIXTURE_ENV = "FX_BUNDLE_FIXTURE"  # dev only: JSON of synthetic bundles used if pipeline.api is not installed
+log = logging.getLogger("fx_app")
 
 
 def setting(name: str) -> str | None:
@@ -32,34 +43,231 @@ def setting(name: str) -> str | None:
         return None
 
 
-def money(amount: float, ccy: str) -> str:
-    sym = SYMBOLS.get(ccy)
-    return f"{sym}{amount:,.2f}" if sym else f"{amount:,.2f} {ccy}"
+def gbp(x: float) -> str:
+    return f"£{x:,.2f}"
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner="Fetching 10 years of daily rates…")
-def cached_history(base: str, quote: str) -> pd.Series:
-    return fetch_history(base, quote, years=10)
+def money(x: float, ccy: str) -> str:
+    return f"{SYMBOLS.get(ccy, '')}{x:,.2f}" if ccy in SYMBOLS else f"{x:,.2f} {ccy}"
 
 
-@st.cache_data(ttl=24 * 3600, show_spinner=False)
-def cached_currencies() -> list[str]:
-    return list_currencies()
+def fmt_date(d) -> str:
+    return pd.Timestamp(d).strftime("%d %b %Y")
 
 
-@st.cache_data(ttl=6 * 3600, show_spinner=False)
-def cached_coverage(base: str, quote: str) -> float:
-    return coverage(cached_history(base, quote), h=10)
+# ---------------------------------------------------------------- model + plan (real modules, imported lazily)
+@st.cache_data(ttl=MC["app"]["cache_ttl_seconds"], show_spinner="Building your forecast…")
+def load_bundle(pair: str, groups: tuple[str, ...] | None = None, vol_kind: str = "harx") -> dict:
+    try:
+        api = importlib.import_module("pipeline.api")
+    except ImportError:
+        fixture = os.environ.get(FIXTURE_ENV)
+        if not fixture:
+            raise
+        bundle = json.loads(Path(fixture).read_text())["bundles"][pair]
+        return {**bundle, "_synthetic": True}
+    return api.get_forecast(pair, groups=list(groups) if groups is not None else None, vol_kind=vol_kind)
 
 
-@st.cache_data(show_spinner=False)
-def cached_events() -> pd.DataFrame:
-    return load_events()
+def run_plan(bundle: dict, amount: float, deadline: dt.date, tranches: int, appetite: str, cfg: dict) -> dict:
+    planner = importlib.import_module("planner")
+    return planner.make_plan(bundle, amount, deadline, int(tranches), appetite, cfg=cfg, today=dt.date.today())
+
+
+def friendly(fn, *args, **kwargs):
+    """Call fn; on any failure show a plain message (details go to the server log) and stop the page."""
+    try:
+        return fn(*args, **kwargs)
+    except Exception:
+        log.exception("forecast/plan failed")
+        st.error(FRIENDLY_ERROR)
+        st.stop()
+
+
+@st.cache_data(ttl=MC["app"]["cache_ttl_seconds"], show_spinner=False)
+def warehouse(sql: str, params: tuple = ()) -> pd.DataFrame:
+    """Read-only query on the DuckDB warehouse; empty frame if the file or table isn't there yet."""
+    path = Path(os.environ.get("WAREHOUSE_PATH", ROOT / "data" / "warehouse.duckdb"))
+    if not path.exists():
+        return pd.DataFrame()
+    try:
+        with duckdb.connect(str(path), read_only=True) as con:
+            return con.execute(sql, list(params)).df()
+    except Exception:
+        return pd.DataFrame()
+
+
+def deadline_day(bundle: dict, deadline: dt.date) -> dict:
+    days = [d for d in bundle["days"] if pd.Timestamp(d["date"]).date() <= deadline]
+    return days[-1] if days else bundle["days"][0]
+
+
+# ---------------------------------------------------------------- result sections
+def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date) -> None:
+    if plan.get("protect"):
+        st.warning(f"**Protect:** convert {plan['convert_now_share']:.0%} now so that your realistic worst case "
+                   f"stays within your {plan['tol']:.1%} tolerance.")
+    if plan.get("opportunity"):
+        st.success("**Opportunity:** today's rate is above yesterday's 1-day high forecast (P90). "
+                   "It may be a good day to convert more.")
+    d = plan["direction"]
+    with st.container(border=True):
+        st.markdown(f"Today you'd receive **{gbp(plan['today_gbp'])}** (mid-market, est. fee "
+                    f"{gbp(plan['fee_estimate_gbp'])}).")
+        st.markdown(f"By {fmt_date(deadline)}: most likely **{gbp(plan['p50_gbp'])}**. "
+                    f"In 19 out of 20 cases between {gbp(plan['lo95_gbp'])} and {gbp(plan['hi95_gbp'])}.")
+        st.markdown(f"Worst realistic case: **{gbp(plan['lo95_gbp'])}** ({plan['drop95_deadline']:.1%} less than "
+                    f"today). Your tolerance for {ccy}: {plan['tol']:.1%}.")
+        line = d["label"]
+        if d.get("gate_on"):
+            line += (f" This signal was right {d['hit_rate']:.0%} of the time over the last "
+                     f"{MC['evaluation']['test_years']} years.")
+        st.markdown(line)
+        steps = "; ".join(f"{fmt_date(t['date'])}: {money(t['amount'], ccy)}" for t in plan["tranches"])
+        st.markdown(f"Plan: Convert {plan['convert_now_share']:.0%} now"
+                    + (f", then: {steps}." if steps else "."))
+        for r in plan.get("reasons", []):
+            st.markdown(f"- {r}")
+    cw = bundle.get("calibration_window") or {}
+    if cw.get("post_unification_only"):
+        st.info(f"NGN: this model is trained and calibrated on post-unification data only "
+                f"(from {fmt_date(cw['start'])}, {cw.get('n', '?')} business days).")
+
+
+def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date) -> None:
+    days = pd.DataFrame(bundle["days"])
+    days["date"] = pd.to_datetime(days["date"])
+    st.caption(f"Pounds you'd receive for {money(amount, ccy)} at the mid-market rate, before fees.")
+    cols = {"lo95": "Low 95%", "p50": "Most likely", "hi95": "High 95%", "lo80": "Low 80%", "hi80": "High 80%"}
+    first = days[days["h"] <= 10]
+    daily = pd.DataFrame({"Date": first["date"].dt.strftime("%a %d %b %Y")})
+    for k, name in cols.items():
+        daily[name] = (first[k] * amount).map(gbp)
+    daily["Chance of improving"] = first["p_improve"].map(lambda p: f"{p:.0%}")
+    st.markdown("**Next 10 business days**")
+    st.dataframe(daily, hide_index=True, width="stretch")
+
+    to_dl = days[days["date"].dt.date <= deadline]
+    if to_dl.empty:
+        to_dl = days.head(1)
+    wk = to_dl.groupby(to_dl["date"].dt.to_period("W-SUN").dt.start_time).agg(
+        lo95=("lo95", "min"), p50=("p50", "last"), hi95=("hi95", "max"))
+    weekly = pd.DataFrame({"Week starting": wk.index.strftime("%d %b %Y"),
+                           "Low 95%": (wk["lo95"] * amount).map(gbp).values,
+                           "Most likely (end of week)": (wk["p50"] * amount).map(gbp).values,
+                           "High 95%": (wk["hi95"] * amount).map(gbp).values})
+    st.markdown("**Weekly ranges to your deadline**")
+    st.dataframe(weekly, hide_index=True, width="stretch")
+
+    if plan["tranches"]:
+        st.markdown("**Conversion schedule**")
+        st.dataframe(pd.DataFrame([{"Date": fmt_date(t["date"]), "Amount": money(t["amount"], ccy),
+                                    "Why this day": t.get("reason", "")} for t in plan["tranches"]]),
+                     hide_index=True, width="stretch")
+
+
+def why(bundle: dict, pair: str, deadline: dt.date) -> None:
+    ccy, country = MC["pairs"][pair]["currency"], MC["pairs"][pair]["country"]
+    st.markdown("**What drives the width of the range** (contribution to log-volatility at 10 business days; "
+                "positive = wider range)")
+    contrib = pd.Series(bundle.get("contributions") or {}, dtype=float)
+    if contrib.empty:
+        st.caption("No contribution breakdown for this model.")
+    else:
+        contrib = contrib.reindex(contrib.abs().sort_values(ascending=False).index)
+        st.dataframe(pd.DataFrame({"Feature group": contrib.index, "Contribution": contrib.round(3).values}),
+                     hide_index=True, width="stretch")
+
+    last = deadline_day(bundle, deadline)
+    st.markdown(f"**Direction signal:** {'ON' if last.get('gate_on') else 'OFF'} for your deadline "
+                f"(historical hit rate {last.get('hit_rate', float('nan')):.0%}). When OFF the most likely value "
+                "is today's rate.")
+    gate = bundle.get("gate") or {}
+    if gate:
+        g = pd.DataFrame([{"Horizon (business days)": int(h), "Signal on": "yes" if v["gate_on"] else "no",
+                           "Out-of-sample R²": round(v["oos_r2"], 4), "Hit rate": f"{v['hit_rate']:.0%}"}
+                          for h, v in gate.items()]).sort_values("Horizon (business days)")
+        st.dataframe(g, hide_index=True, width="stretch")
+
+    st.markdown("**Scheduled events before your deadline**")
+    ev = pd.DataFrame(bundle.get("events") or [], columns=["date", "event", "event_type", "currency", "source_url"])
+    ev = ev[pd.to_datetime(ev["date"]).dt.date <= deadline]
+    if ev.empty:
+        st.caption("No scheduled events in the window.")
+    else:
+        st.dataframe(ev, hide_index=True, width="stretch",
+                     column_config={"source_url": st.column_config.LinkColumn("Source")})
+
+    st.markdown("**News pulse (GDELT)** — context, not used in the model")
+    news = warehouse("SELECT date, query, volume, tone FROM gdelt_daily WHERE currency = ? "
+                     "ORDER BY date DESC LIMIT 30", (ccy,))
+    if news.empty:
+        st.caption("No news-pulse data in the warehouse yet.")
+    else:
+        st.dataframe(news, hide_index=True, width="stretch")
+
+    st.markdown(f"**Slow-moving country risk ({country})** — context, not used in the model")
+    risk = warehouse("SELECT indicator, max_by(value, date) AS value, max(date) AS date, "
+                     "max_by(source, date) AS source FROM context_slow WHERE country IN (?, ?) "
+                     "GROUP BY indicator ORDER BY indicator", (country, ISO3.get(country, country)))
+    if risk.empty:
+        st.caption("No country-risk data in the warehouse yet.")
+    else:
+        st.dataframe(risk, hide_index=True, width="stretch")
+
+    st.markdown("**Data freshness**")
+    fresh = pd.DataFrame(bundle.get("freshness") or [])
+    if fresh.empty:
+        st.caption("No freshness information.")
+    else:
+        st.dataframe(fresh, hide_index=True, width="stretch")
+    cm, cw = bundle.get("coverage_monitor") or {}, bundle.get("calibration_window") or {}
+    st.caption(f"Model {bundle.get('model')} · forecast as of {bundle.get('as_of')} · config {bundle.get('config_hash')}"
+               f" · calibrated on {cw.get('start')} to {cw.get('end')} ({cw.get('n')} days)"
+               + (f" · last {cm['n']} forecasts inside the 95% range: {cm['rolling95']:.0%}"
+                  + (" (outside target, under review)" if cm.get("flag") else "") if cm.get("n") else "")
+               + ". Not financial advice.")
+
+
+def admin(pair: str, amount: float, deadline: dt.date, tranches: int, appetite: str) -> None:
+    st.subheader("Admin")
+    all_groups = list(CFG["features"]["groups"])
+    with st.form("admin"):
+        groups = st.multiselect("Feature groups in the volatility model", all_groups, default=all_groups)
+        cols = st.columns(len(PLAN_CFG["appetite"]))
+        mults = {k: c.number_input(f"{k} multiplier", 0.0, 5.0, float(v), 0.1)
+                 for c, (k, v) in zip(cols, PLAN_CFG["appetite"].items())}
+        st.form_submit_button("Re-run")
+    cfg = copy.deepcopy(CFG)
+    cfg["model"]["plan"]["appetite"] = mults
+    sel = None if set(groups) == set(all_groups) else tuple(sorted(groups))
+    harx = friendly(load_bundle, pair, sel, "harx")
+    ewma = friendly(load_bundle, pair, None, "ewma")
+    plans = {name: friendly(run_plan, b, amount, deadline, tranches, appetite, cfg)
+             for name, b in (("HAR-X (selected groups)", harx), ("EWMA baseline", ewma))}
+    rows = {}
+    for (name, p), b in zip(plans.items(), (harx, ewma)):
+        d = deadline_day(b, deadline)
+        rows[name] = {"model": b.get("model"), "sigma at deadline": f"{d['sigma']:.4f}",
+                      "low 95% (£)": gbp(p["lo95_gbp"]), "most likely (£)": gbp(p["p50_gbp"]),
+                      "high 95% (£)": gbp(p["hi95_gbp"]), "tolerance": f"{p['tol']:.1%}",
+                      "convert now": f"{p['convert_now_share']:.0%}", "combined worst case": f"{p['worst_case_95']:.1%}"}
+    st.markdown("**HAR-X vs EWMA baseline**")
+    st.dataframe(pd.DataFrame(rows), width="stretch")
+    st.markdown("**Contributions (selected groups)**")
+    st.json(harx.get("contributions") or {})
+    try:
+        trace = importlib.import_module("pipeline.trace").make_trace(harx)
+        st.download_button("Download trace JSON", json.dumps(trace, indent=1, default=str),
+                           file_name=f"trace_{pair}_{harx.get('as_of')}.json", mime="application/json")
+    except Exception:
+        log.exception("trace failed")
+        st.info("Trace export isn't available right now.")
 
 
 # ---------------------------------------------------------------- login (mocked)
 st.title("FX Timing Monitor")
-st.caption("Plan a currency conversion before a deadline with honest, probabilistic ranges.")
+st.caption("Plan converting money into pounds before a deadline, with honest ranges instead of predictions.")
 
 if "email" not in st.session_state:
     with st.form("login"):
@@ -82,80 +290,32 @@ with st.sidebar:
         st.rerun()
 
 # ---------------------------------------------------------------- inputs
-try:
-    currencies = cached_currencies()
-except FXDataError as exc:
-    st.error(f"Couldn't load the currency list from the FX data provider. Please try again shortly. ({exc})")
-    st.stop()
-
-st.session_state.setdefault("quote", "INR" if "INR" in currencies else currencies[0])
-
-
-def _pick(code: str) -> None:
-    st.session_state["quote"] = code
-
-
 st.subheader("1. Your conversion")
-c1, c2, c3 = st.columns([1, 1, 2])
-base = c1.selectbox("From (base)", currencies, index=currencies.index("GBP") if "GBP" in currencies else 0)
-quote_options = [c for c in currencies if c != base]
-if st.session_state["quote"] not in quote_options:
-    st.session_state["quote"] = quote_options[0]
-quote = c2.selectbox("To (quote)", quote_options, key="quote")
-with c3:
-    st.write("Quick picks")
-    qcols = st.columns(len(QUICK_PICKS))
-    for col, code in zip(qcols, QUICK_PICKS):
-        col.button(code, on_click=_pick, args=(code,), disabled=code == base, width="stretch")
-
 today = dt.date.today()
-c4, c5, c6 = st.columns(3)
-amount = c4.number_input(f"Amount ({base})", min_value=1.0, value=10_000.0, step=500.0, format="%.2f")
-deadline = c5.date_input(
-    "Deadline", value=today + dt.timedelta(days=30),
-    min_value=today + dt.timedelta(days=1), max_value=today + dt.timedelta(days=90),
-)
-with c6:
-    mode = st.radio("How to convert", ["Single transaction", "Tranches"], horizontal=True)
-    tranches = st.number_input("Number of tranches", 2, 10, 4) if mode == "Tranches" else 1
-    st.checkbox("Repeat", disabled=True, help="Coming soon")
+tr = PLAN_CFG["tranches"]
+appetites = list(PLAN_CFG["appetite"])
+c1, c2, c3 = st.columns(3)
+pair = PAIRS[c1.selectbox("Currency pair", list(PAIRS))]
+ccy = MC["pairs"][pair]["currency"]
+amount = c2.number_input(f"Amount ({ccy})", min_value=1.0, value=DEFAULT_AMOUNT.get(ccy, 10_000.0),
+                         step=DEFAULT_AMOUNT.get(ccy, 10_000.0) / 20, format="%.2f", key=f"amount_{ccy}")
+deadline = c3.date_input("Deadline", value=today + dt.timedelta(days=30), min_value=today + dt.timedelta(days=1),
+                         max_value=today + dt.timedelta(days=MC["max_deadline_days"]))
+c4, c5 = st.columns(2)
+tranches = c4.number_input("Number of tranches", tr["min"], tr["max"], tr["default"])
+appetite = c5.radio("Risk appetite", appetites, index=appetites.index(PLAN_CFG["default_appetite"]), horizontal=True)
 
-# ---------------------------------------------------------------- data + model
-try:
-    history = cached_history(base, quote)
-except FXDataError as exc:
-    st.error(f"Couldn't get rates for {base}/{quote}: {exc}")
-    st.stop()
-except Exception:
-    st.error("Something went wrong fetching FX data. Please try again in a minute.")
-    st.stop()
+bundle = friendly(load_bundle, pair)
+if bundle.get("_synthetic"):
+    st.warning("SYNTHETIC DATA: demo bundle, not a real forecast.")
 
-try:
-    events_df = cached_events()
-    pair_events = event_dates_for_pair(events_df, base, quote)
-except Exception:
-    st.warning("Event calendar unavailable; bands shown without event-day widening.")
-    events_df = pd.DataFrame(columns=["date", "event", "currency", "source_url"])
-    pair_events = []
-
-last_date = history.index[-1].normalize()
-past_events = [d for d in pair_events if d <= last_date]
-future_events = [d for d in pair_events if d > last_date]
-event_mult = estimate_event_mult(history, past_events)
-horizon = (pd.Timestamp(today + dt.timedelta(days=90)) - last_date).days
-bands = forecast_bands(history, event_dates=future_events, horizon_days=horizon, event_mult=event_mult)
-spot = float(history.iloc[-1])
-
-# ---------------------------------------------------------------- free teaser
 st.subheader("2. Snapshot")
-weeks = weekly_ranges(bands)
-next_week = weeks[weeks["week_start"] > last_date - pd.Timedelta(days=last_date.day_of_week)].iloc[0]
-t1, t2 = st.columns(2)
-t1.metric(f"Current rate (1 {base} → {quote})", f"{spot:,.4f}", help=f"ECB reference rate for {last_date:%d %b %Y}")
-t2.metric(
-    f"Next week ({next_week['week_start']:%d %b}) likely range, P10–P90",
-    f"{next_week['low']:,.4f} – {next_week['high']:,.4f}",
-)
+st.metric(f"Mid-market rate (1 {ccy} → GBP)", f"£{bundle['spot']:.6g}",
+          help=f"Latest rate, dated {fmt_date(bundle['spot_date'])}")
+
+if st.query_params.get("admin") == "1":
+    admin(pair, amount, deadline, int(tranches), appetite)
+    st.stop()
 
 # ---------------------------------------------------------------- paywall
 paid = (
@@ -165,7 +325,7 @@ paid = (
 )
 if not paid:
     st.subheader("3. Full plan")
-    st.info("Unlock the full forecast chart, daily and weekly ranges, and your tranche schedule.")
+    st.info("Unlock your plan: expected pounds at your deadline, realistic worst case, and a tranche schedule.")
     link = setting("STRIPE_PAYMENT_LINK")
     if link:
         st.link_button(PRICE_LABEL, link, type="primary")
@@ -179,81 +339,9 @@ if not paid:
 
 # ---------------------------------------------------------------- results
 st.subheader("3. Your plan")
-deadline_ts = pd.Timestamp(deadline)
-to_deadline = bands[bands.index <= deadline_ts]
-
-fig = go.Figure()
-hist = history[history.index >= last_date - pd.Timedelta(days=180)]
-fig.add_trace(go.Scatter(x=hist.index, y=hist.values, name="History", line=dict(color="#1f77b4")))
-fx_idx = [last_date] + list(to_deadline.index)
-fig.add_trace(go.Scatter(x=fx_idx, y=[spot] + list(to_deadline["p90"]), name="P90",
-                         line=dict(width=0), showlegend=False, hoverinfo="skip"))
-fig.add_trace(go.Scatter(x=fx_idx, y=[spot] + list(to_deadline["p10"]), name="P10–P90 band",
-                         fill="tonexty", fillcolor="rgba(255,127,14,0.25)", line=dict(width=0)))
-fig.add_trace(go.Scatter(x=fx_idx, y=[spot] + list(to_deadline["p50"]), name="P50 (today's rate)",
-                         line=dict(color="#ff7f0e", dash="dash")))
-ev_window = events_df[(events_df["date"] > last_date) & (events_df["date"] <= deadline_ts)
-                      & events_df["date"].isin(future_events)]
-for i, (date, grp) in enumerate(ev_window.groupby("date")):
-    fig.add_shape(type="line", x0=date, x1=date, y0=0, y1=1, yref="paper", line=dict(dash="dot", color="grey"))
-    fig.add_annotation(x=date, y=1 if i % 2 == 0 else 0.45, yref="paper", text=" / ".join(grp["event"]),
-                       showarrow=False,
-                       textangle=-90, xanchor="right", yanchor="top", font=dict(size=10))
-fig.update_layout(height=480, margin=dict(t=30, b=10), yaxis_title=f"{quote} per {base}",
-                  legend=dict(orientation="h", y=-0.15), hovermode="x unified")
-st.plotly_chart(fig, width="stretch")
-
-c7, c8 = st.columns(2)
-with c7:
-    st.markdown("**Next 10 business days**")
-    daily = bands.head(10).copy()
-    daily.index = daily.index.strftime("%a %d %b")
-    st.dataframe(daily.round(4), width="stretch")
-with c8:
-    st.markdown("**Weekly ranges to your deadline**")
-    wk = weekly_ranges(to_deadline).head(13) if not to_deadline.empty else weeks.head(1)
-    wk["week_start"] = wk["week_start"].dt.strftime("%d %b %Y")
-    st.dataframe(wk.round(4).set_index("week_start"), width="stretch")
-
-try:
-    plan, at_risk = make_plan(bands, amount, deadline_ts, tranches=int(tranches), event_dates=future_events)
-except ValueError as exc:
-    st.error(f"Couldn't build a plan: {exc}")
-    st.stop()
-
-c9, c10 = st.columns([2, 1])
-with c9:
-    st.markdown("**Suggested conversion schedule** (event days avoided)")
-    show = plan.copy()
-    show.index = show.index.strftime("%a %d %b %Y")
-    show["amount"] = show["amount"].map(lambda v: money(v, base))
-    st.dataframe(show, width="stretch")
-    if len(plan) < tranches:
-        st.caption(f"Only {len(plan)} non-event business day(s) before the deadline, "
-                   f"so the plan uses {len(plan)} tranche(s) instead of {int(tranches)}.")
-c10.metric("Money at risk if you wait to the deadline", money(at_risk, base),
-           help="Amount × (1 − P10/P50) at the deadline: the shortfall in a bad-but-plausible (1-in-10) case.")
-
-with st.expander("How this works / model honesty"):
-    cov = cached_coverage(base, quote)
-    st.markdown(
-        f"""
-- **P50 is a random walk:** the central line is simply today's rate ({spot:,.4f}). We do not predict direction.
-- **Bands come from EWMA volatility:** daily variance is an exponentially weighted average of squared daily
-  log returns (λ = 0.94) on 10 years of ECB reference rates. P10/P90 = spot × exp(∓1.2816 × cumulative σ).
-- **Event days widen the bands:** on scheduled central-bank decisions and CPI releases for {base}, {quote}
-  or USD, that day's variance is multiplied by the estimated event multiplier squared.
-  Estimated multiplier for {base}/{quote}: **{event_mult:.2f}×** (from {len(past_events)} past events in the
-  calendar; 1.00 means too few past events or no measurable effect).
-- **Backtest:** over the last 500 days, the realised 10-day move stayed inside the 80% band
-  **{cov:.1%}** of the time (target 80%).
-- Rates are ECB reference rates via the Frankfurter API, last updated {last_date:%d %b %Y}.
-
-**Not financial advice.**
-"""
-    )
-    if not ev_window.empty:
-        st.markdown("**Events before your deadline**")
-        st.dataframe(ev_window.assign(date=ev_window["date"].dt.strftime("%d %b %Y")),
-                     hide_index=True, width="stretch",
-                     column_config={"source_url": st.column_config.LinkColumn("source")})
+plan = friendly(run_plan, bundle, amount, deadline, int(tranches), appetite, CFG)
+result_card(bundle, plan, ccy, deadline)
+with st.expander("See details"):
+    details(bundle, plan, amount, ccy, deadline)
+with st.expander("Why this forecast"):
+    why(bundle, pair, deadline)
