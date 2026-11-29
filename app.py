@@ -204,7 +204,7 @@ def plan_table(bundle: dict, plan: dict, ccy: str) -> None:
     today = tot_amt * spot
     rows.append(f'<tr class="tot"><td>Total</td><td>{money(tot_amt, ccy)}</td><td></td>'
                 f"<td>{gbp(tot_lo)}–{gbp(tot_hi)}</td><td>{diff(tot_lo - today, 2)} / {diff(tot_hi - today, 2)}</td></tr>")
-    st.markdown("**Your plan** · ranges are 95%")
+    st.markdown("**Your plan** · 95% range per date; the total adds these up, so it is wider than 95%")
     html(f'{CSS}<table class="fx-tbl">{head}{"".join(rows)}</table>')
 
 
