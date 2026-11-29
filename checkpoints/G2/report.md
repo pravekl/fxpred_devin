@@ -204,8 +204,9 @@ _Runtime 58 s._
   fred keyless, bis_policy_rates + manual CBN MPR, events). **No GPR connector merged yet** → `gpr__*` columns are empty, so the gpr
   group has zero coefficients and its ablation equals the full model.
 - Features: `features.build` from `origin/feat/v3-g1-features` @ abbe15c (put on PYTHONPATH from a worktree; not merged into this branch).
-- 95% coverage at h=1..20 is within 0.92–0.98 for all three models and pairs except NGN EWMA at h=10. Long horizons (h ≥ 50) are
-  outside the band for USD HAR-X and NGN EWMA/HAR-X: the test window holds only ~5–8 non-overlapping 65-bd periods, and pooled
-  quantiles (h ≥ 10) under-cover the longest horizons. No tuning was done against these test results.
+- 95% coverage flags at h <= 20: INR HAR-X h=20 (0.916); NGN EWMA h=7..10 (~0.92, under); NGN HAR h=15, 20 (over, 0.98+).
+  All USD and INR h <= 15 are inside 0.92–0.98 for every model. For h > 20 (pooled quantiles): USD EWMA over-covers (0.98–0.996),
+  HAR-X under-covers at USD h >= 45, INR h=25..35 and NGN h >= 40 (0.89–0.92); NGN EWMA under-covers (~0.89). The test window holds
+  only ~5–8 non-overlapping 65-bd periods, so long-horizon coverage is noisy. No tuning was done against these test results.
 - Direction gate is OFF for every pair × h (OOS R² < 0 everywhere), so mu = 0 and P50 = spot.
 - normal_drop95 at past origins uses the current calibration quantiles (q is not re-estimated per past origin).
