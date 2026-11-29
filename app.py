@@ -58,7 +58,7 @@ def cached_events() -> pd.DataFrame:
 
 
 # ---------------------------------------------------------------- login (mocked)
-st.title("💱 FX Timing Monitor")
+st.title("FX Timing Monitor")
 st.caption("Plan a currency conversion before a deadline with honest, probabilistic ranges.")
 
 if "email" not in st.session_state:
