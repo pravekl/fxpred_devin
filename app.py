@@ -254,7 +254,8 @@ def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date
     by_h = {d["h"]: d for d in bundle["days"]}
     dl = deadline_day(bundle, deadline)
     rows = [(r["bd"], r["label"], False) for r in ocfg["horizons"] if r["bd"] < dl["h"] and r["bd"] in by_h]
-    rows.append((dl["h"], f"Deadline<br><small>{fmt_date(dl['date'])}</small>", True))
+    near = "" if pd.Timestamp(dl["date"]).date() == deadline else " (nearest forecast day)"
+    rows.append((dl["h"], f"Deadline<br><small>{fmt_date(dl['date'])}{near}</small>", True))
     st.markdown(f"**Outlook: will £1 cost more or less {ccy} than today?**")
     st.caption(f"Chance that £1 costs more {ccy} than today (bad for you) at each date. "
                f"A large move is {large:.0%} or more.")
