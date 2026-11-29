@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import time
 
 import pandas as pd
 import requests
@@ -9,6 +10,7 @@ import requests
 API_BASE = "https://api.frankfurter.dev/v2"
 PROVIDER = "ecb"
 TIMEOUT = 20
+MAX_RETRIES = 3
 
 
 class FXDataError(RuntimeError):
@@ -19,11 +21,25 @@ def _today() -> dt.date:
     return dt.date.today()
 
 
-def _get(path: str, params: dict | None = None):
+def _retry_delay(resp, attempt: int) -> float:
     try:
-        resp = requests.get(f"{API_BASE}{path}", params=params, timeout=TIMEOUT)
-    except requests.RequestException as exc:
-        raise FXDataError(f"Could not reach the Frankfurter API: {exc}") from exc
+        return min(float(resp.headers.get("Retry-After", "")), 10.0)
+    except ValueError:
+        return 2.0 ** attempt
+
+
+def _get(path: str, params: dict | None = None):
+    for attempt in range(MAX_RETRIES + 1):
+        try:
+            resp = requests.get(f"{API_BASE}{path}", params=params, timeout=TIMEOUT)
+        except requests.RequestException as exc:
+            raise FXDataError(f"Could not reach the Frankfurter API: {exc}") from exc
+        if resp.status_code != 429:
+            break
+        if attempt < MAX_RETRIES:
+            time.sleep(_retry_delay(resp, attempt))
+    if resp.status_code == 429:
+        raise FXDataError("The FX data provider is rate-limiting requests. Please try again in a minute.")
     if resp.status_code in (404, 422):
         try:
             msg = resp.json().get("message", resp.text)

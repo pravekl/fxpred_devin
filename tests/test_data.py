@@ -11,9 +11,10 @@ FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "gbp_inr_sample.json"
 
 
 class FakeResponse:
-    def __init__(self, payload, status=200):
+    def __init__(self, payload, status=200, headers=None):
         self._payload = payload
         self.status_code = status
+        self.headers = headers or {}
         self.text = json.dumps(payload)
 
     def json(self):
@@ -87,3 +88,15 @@ def test_network_error_is_wrapped(monkeypatch):
 
 def test_list_currencies_filters_legacy_and_crypto(mock_api):
     assert data.list_currencies() == ["EUR", "INR"]
+
+
+def test_rate_limit_is_retried(monkeypatch):
+    responses = [FakeResponse({}, 429, {"Retry-After": "0"}), FakeResponse(FIXTURE[:3])]
+    monkeypatch.setattr(data.requests, "get", lambda *a, **k: responses.pop(0))
+    assert len(data._fetch_range("GBP", "INR", dt.date(2025, 9, 1), dt.date(2025, 9, 30))) == 3
+
+
+def test_persistent_rate_limit_raises_friendly_error(monkeypatch):
+    monkeypatch.setattr(data.requests, "get", lambda *a, **k: FakeResponse({}, 429, {"Retry-After": "0"}))
+    with pytest.raises(data.FXDataError, match="rate-limiting"):
+        data.fetch_history("GBP", "INR", years=1)
