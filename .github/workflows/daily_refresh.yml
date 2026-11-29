@@ -1,0 +1,43 @@
+name: daily refresh
+
+on:
+  schedule:
+    - cron: '30 16 * * 1-5'   # weekdays 16:30 UTC, after the ECB reference rates are published
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
+      WISE_TOKEN: ${{ secrets.WISE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch data (connectors fail independently)
+        run: python -m connectors.run_all
+      - name: Daily forecasts, scoring and weekly recalibration
+        run: python -m pipeline.run
+      - name: Commit warehouse if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/warehouse.duckdb
+          if git diff --cached --quiet; then
+            echo "warehouse unchanged"
+          else
+            git commit -m "data: daily refresh $(date -u +%F)"
+            git push
+          fi
