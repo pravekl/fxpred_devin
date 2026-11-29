@@ -1,0 +1,15 @@
+{
+  "_note": "SYNTHETIC test fixture in the DOC 2.0 timeline JSON shape parsed by gdeltdoc.GdeltDoc.timeline_search (timeline[].series/data[].date/value/norm). Values are made up; not real GDELT data.",
+  "volraw": {"timeline": [{"series": "Article Count", "data": [
+    {"date": "20261126T000000Z", "value": 10, "norm": 1000},
+    {"date": "20261126T120000Z", "value": 30, "norm": 1000},
+    {"date": "20261127T000000Z", "value": 20, "norm": 1000},
+    {"date": "20261129T000000Z", "value": 5, "norm": 1000}
+  ]}]},
+  "tone": {"timeline": [{"series": "Average Tone", "data": [
+    {"date": "20261126T000000Z", "value": -2.0},
+    {"date": "20261126T120000Z", "value": 2.0},
+    {"date": "20261127T000000Z", "value": -1.5},
+    {"date": "20261129T000000Z", "value": 0.5}
+  ]}]}
+}

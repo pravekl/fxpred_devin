@@ -1,0 +1,30 @@
+{
+  "_note": "Abridged from the response example of 'Create an authenticated quote' on docs.wise.com (API reference, version 2026Q4). The docs collapse paymentOptions[].fee, so it is omitted here.",
+  "id": "11144c35-9fe8-4c32-b7fd-d05c2a7734bf",
+  "sourceCurrency": "GBP",
+  "targetCurrency": "USD",
+  "sourceAmount": 100,
+  "targetAmount": 129.24,
+  "payOut": "BANK_TRANSFER",
+  "preferredPayIn": "BANK_TRANSFER",
+  "rate": 1.30445,
+  "createdTime": "2019-04-05T13:18:58Z",
+  "profile": 101,
+  "rateType": "FIXED",
+  "providedAmountType": "SOURCE",
+  "paymentOptions": [
+    {
+      "disabled": false,
+      "estimatedDelivery": "2019-04-08T12:30:00Z",
+      "sourceAmount": 100,
+      "targetAmount": 129.24,
+      "sourceCurrency": "GBP",
+      "targetCurrency": "USD",
+      "payIn": "BANK_TRANSFER",
+      "payOut": "BANK_TRANSFER",
+      "payInProduct": "CHEAP",
+      "feePercentage": 0.0092
+    }
+  ],
+  "status": "PENDING"
+}
