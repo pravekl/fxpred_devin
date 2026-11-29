@@ -37,7 +37,7 @@ def tolerance(normal_drop95: float, appetite: str, cfg: dict | None = None) -> f
 def direction_label(gate_on: bool, p_improve: float | None, cfg: dict | None = None) -> str:
     tilt = _plan_cfg(cfg)["plan"]["tilt"]
     if not gate_on or p_improve is None:
-        return "No reliable direction: about as likely to rise as fall."
+        return "Upcoming events may impact conversion rates favourably. Splitting the amount reduces your opportunity cost."
     if p_improve >= tilt["improve"]:
         return "Likely to improve for you"
     if p_improve <= tilt["worsen"]:

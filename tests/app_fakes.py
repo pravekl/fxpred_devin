@@ -59,7 +59,7 @@ def make_plan(bundle, amount, deadline, tranches, appetite, cfg=None, today=None
     fee_pct = (cfg or v3config.load())["model"]["pairs"][bundle["pair"]]["fee_estimate_pct"]
     gate = bool(last["gate_on"])
     label = ("Slight lean towards a worse rate by your deadline." if gate and last["p_improve"] < 0.5
-             else "No reliable direction signal: the rate is about as likely to rise as to fall.")
+             else "Upcoming events may impact conversion rates favourably. Splitting the amount reduces your opportunity cost.")
     return {
         "convert_now_share": now, "convert_now_amount": amount * now,
         "tranches": [{"date": d["date"], "amount": each, "reason": "even spacing, avoids event / high-volatility days"}

@@ -140,7 +140,7 @@ def test_direction_labels():
     assert direction_label(True, 0.6, CFG) == "Likely to improve for you"
     assert direction_label(True, 0.4, CFG) == "Likely to worsen for you"
     assert direction_label(True, 0.5, CFG) == "Slight lean, not reliable"
-    assert direction_label(False, 0.9, CFG).startswith("No reliable direction")
+    assert direction_label(False, 0.9, CFG).startswith("Upcoming events may impact")
 
 
 def test_opportunity_and_fee(bundle):
