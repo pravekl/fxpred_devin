@@ -6,6 +6,7 @@ import datetime as dt
 import importlib
 import json
 import logging
+import math
 import os
 import re
 from pathlib import Path
@@ -103,32 +104,125 @@ def deadline_day(bundle: dict, deadline: dt.date) -> dict:
 
 
 # ---------------------------------------------------------------- result sections
-def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date) -> None:
+GREEN, RED = "#1a7f37", "#cf222e"
+OUTLOOK_COLOURS = [("2%+ cheaper", "#8bb4e3", "#0b1f45"), ("Slightly cheaper", "#d6e4f5", "#0b1f45"),
+                   ("Slightly dearer", "#5f7393", "#ffffff"), ("2%+ dearer", "#0b1f45", "#ffffff")]
+CSS = (
+    "<style>"
+    ".fx-cal{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}"
+    ".fx-cell{flex:0 0 150px;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 10px;"
+    "font-size:.85rem;line-height:1.45}"
+    ".fx-cell .d{font-weight:700}.fx-cell .s{opacity:.7;font-size:.75rem}"
+    ".fx-tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin-bottom:8px}"
+    ".fx-tbl th,.fx-tbl td{padding:6px 10px;border-bottom:1px solid rgba(128,128,128,.25);text-align:right}"
+    ".fx-tbl th:first-child,.fx-tbl td:first-child{text-align:left}.fx-tbl tr.tot td{font-weight:700}"
+    f".up{{color:{GREEN};font-weight:600}}.down{{color:{RED};font-weight:600}}"
+    ".fx-row{display:grid;grid-template-columns:120px 1fr 190px;gap:14px;align-items:center;margin:10px 0}"
+    ".fx-bar{display:flex;height:32px;border-radius:8px;overflow:hidden;font-size:.82rem;font-weight:600}"
+    ".fx-bar div{display:flex;align-items:center;justify-content:center}"
+    ".fx-r{text-align:right;font-size:.85rem;line-height:1.3}"
+    ".fx-leg{font-size:.82rem;opacity:.85}.fx-leg span{display:inline-block;width:12px;height:12px;"
+    "border-radius:3px;margin:0 5px 0 14px;vertical-align:middle}"
+    "</style>"
+)
+
+
+def html(s: str) -> None:
+    """Raw HTML block; '$' is entity-escaped so Streamlit doesn't treat it as LaTeX."""
+    st.markdown(s.replace("$", "&#36;"), unsafe_allow_html=True)
+
+
+def md(s: str) -> str:
+    return s.replace("$", "\\$")
+
+
+def per_gbp(rate: float, ccy: str) -> str:
+    """Foreign currency per £1 for a GBP-per-foreign rate."""
+    x = 1.0 / rate
+    return f"{SYMBOLS.get(ccy, '')}{x:,.4f}" if x < 10 else f"{SYMBOLS.get(ccy, '')}{x:,.2f}"
+
+
+def gbp0(x: float) -> str:
+    return f"£{x:,.0f}"
+
+
+def diff(x: float, digits: int = 0) -> str:
+    cls, sign = ("up", "+") if x >= 0 else ("down", "−")
+    return f'<span class="{cls}">{sign}£{abs(x):,.{digits}f}</span>'
+
+
+def by_date(bundle: dict) -> dict:
+    return {str(d["date"])[:10]: d for d in bundle["days"]}
+
+
+def parse_amount(text: str) -> float | None:
+    try:
+        x = float(text.replace(",", "").replace(" ", ""))
+    except ValueError:
+        return None
+    return x if x > 0 and x == x and x != float("inf") else None
+
+
+def calendar(bundle: dict, amount: float, ccy: str) -> None:
+    today_gbp = amount * bundle["spot"]
+    ev = {str(e["date"])[:10] for e in bundle.get("events") or []}
+    cells = []
+    for d in [d for d in bundle["days"] if d["h"] <= 10]:
+        lo, hi = amount * d["lo95"], amount * d["hi95"]
+        flag = '<div class="s">⚑ scheduled event</div>' if str(d["date"])[:10] in ev else ""
+        cells.append(
+            f'<div class="fx-cell"><div class="d">{fmt_date(d["date"])}</div>'
+            f'<div class="s">{pd.Timestamp(d["date"]):%A}</div>'
+            f'<div>£1 = {per_gbp(d["hi95"], ccy)}–{per_gbp(d["lo95"], ccy)}</div>'
+            f"<div>{gbp0(lo)}–{gbp0(hi)}</div>"
+            f"<div>{diff(lo - today_gbp)} / {diff(hi - today_gbp)}</div>{flag}</div>")
+    st.markdown("**Next 10 business days** · 95% range, and the difference vs converting today")
+    html(f'{CSS}<div class="fx-cal">{"".join(cells)}</div>')
+
+
+def plan_table(bundle: dict, plan: dict, ccy: str) -> None:
+    spot, days = bundle["spot"], by_date(bundle)
+    head = "<tr><th>When</th><th>Convert</th><th>£1 =</th><th>You get</th><th>vs today</th></tr>"
+    rows, tot_amt, tot_lo, tot_hi = [], 0.0, 0.0, 0.0
+    if plan["convert_now_amount"] > 0:
+        a = plan["convert_now_amount"]
+        rows.append(f"<tr><td>Today</td><td>{money(a, ccy)}</td><td>{per_gbp(spot, ccy)}</td>"
+                    f"<td>{gbp(a * spot)}</td><td>—</td></tr>")
+        tot_amt, tot_lo, tot_hi = a, a * spot, a * spot
+    for t in plan["tranches"]:
+        d, a = days.get(str(t["date"])[:10]), t["amount"]
+        if d is None:
+            continue
+        lo, hi, now = a * d["lo95"], a * d["hi95"], a * spot
+        rows.append(f"<tr><td>{fmt_date(t['date'])}</td><td>{money(a, ccy)}</td>"
+                    f"<td>{per_gbp(d['hi95'], ccy)}–{per_gbp(d['lo95'], ccy)}</td>"
+                    f"<td>{gbp(lo)}–{gbp(hi)}</td><td>{diff(lo - now, 2)} / {diff(hi - now, 2)}</td></tr>")
+        tot_amt, tot_lo, tot_hi = tot_amt + a, tot_lo + lo, tot_hi + hi
+    today = tot_amt * spot
+    rows.append(f'<tr class="tot"><td>Total</td><td>{money(tot_amt, ccy)}</td><td></td>'
+                f"<td>{gbp(tot_lo)}–{gbp(tot_hi)}</td><td>{diff(tot_lo - today, 2)} / {diff(tot_hi - today, 2)}</td></tr>")
+    st.markdown("**Your plan** · ranges are 95%")
+    html(f'{CSS}<table class="fx-tbl">{head}{"".join(rows)}</table>')
+
+
+def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date, amount: float) -> None:
     if plan.get("protect"):
-        st.warning(f"**Protect:** convert {plan['convert_now_share']:.0%} now so that your realistic worst case "
-                   f"stays within your {plan['tol']:.1%} tolerance.")
+        st.warning(f"**Protect:** convert {plan['convert_now_share']:.0%} now. A fall bigger than your "
+                   f"{plan['tol']:.1%} tolerance is possible by {fmt_date(deadline)}.")
     if plan.get("opportunity"):
-        st.success("**Opportunity:** today's rate is above yesterday's 1-day high forecast (P90). "
-                   "It may be a good day to convert more.")
+        st.success("**Opportunity:** today's rate is better than yesterday's 1-day forecast high (P90).")
     d = plan["direction"]
     with st.container(border=True):
-        st.markdown(f"Today you'd receive **{gbp(plan['today_gbp'])}** (mid-market, est. fee "
-                    f"{gbp(plan['fee_estimate_gbp'])}).")
-        st.markdown(f"By {fmt_date(deadline)}: most likely **{gbp(plan['p50_gbp'])}**. "
-                    f"In 19 out of 20 cases between {gbp(plan['lo95_gbp'])} and {gbp(plan['hi95_gbp'])}.")
-        st.markdown(f"Worst realistic case: **{gbp(plan['lo95_gbp'])}** ({plan['drop95_deadline']:.1%} less than "
-                    f"today). Your tolerance for {ccy}: {plan['tol']:.1%}.")
+        st.markdown(md(f"Today you'd receive **{gbp(plan['today_gbp'])}** for {money(amount, ccy)} "
+                       f"at £1 = {per_gbp(bundle['spot'], ccy)} (mid-market, est. fee {gbp(plan['fee_estimate_gbp'])})."))
         line = d["label"].rstrip()
         line += "" if line.endswith((".", "!", "?")) else "."
         if d.get("gate_on"):
             line += (f" This signal was right {d['hit_rate']:.0%} of the time over the last "
                      f"{MC['evaluation']['test_years']} years.")
-        st.markdown(line)
-        steps = "; ".join(f"{fmt_date(t['date'])}: {money(t['amount'], ccy)}" for t in plan["tranches"])
-        st.markdown(f"Plan: Convert {plan['convert_now_share']:.0%} now"
-                    + (f", then: {steps}." if steps else "."))
-        for r in plan.get("reasons", []):
-            st.markdown(f"- {r}")
+        st.caption(line)
+        calendar(bundle, amount, ccy)
+        plan_table(bundle, plan, ccy)
     cw = bundle.get("calibration_window") or {}
     if cw.get("post_unification_only"):
         unif = MC["calibration"]["ngn_unification_date"]
@@ -137,36 +231,45 @@ def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date) -> None:
                 f"(from {fmt_date(cw['start'])}).")
 
 
+def _phi(x: float) -> float:
+    return 0.5 * (1.0 + math.erf(x / math.sqrt(2.0)))
+
+
+def outlook_probs(d: dict, spot: float, large: float) -> list[float]:
+    """P(£1 costs 2%+ less, slightly less, slightly more, 2%+ more) from the day's calibrated 95% band."""
+    lo, hi = math.log(d["lo95"] / spot), math.log(d["hi95"] / spot)
+    c, s = (lo + hi) / 2, max((hi - lo) / (2 * 1.959964), 1e-12)
+    dearer_large = _phi((-math.log(1 + large) - c) / s)      # rate falls: £1 costs more foreign currency
+    dearer = _phi(-c / s)
+    cheaper_large = 1 - _phi((-math.log(1 - large) - c) / s)
+    return [cheaper_large, 1 - dearer - cheaper_large, dearer - dearer_large, dearer_large]
+
+
 def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date) -> None:
-    days = pd.DataFrame(bundle["days"])
-    days["date"] = pd.to_datetime(days["date"])
-    st.caption(f"Pounds you'd receive for {money(amount, ccy)} at the mid-market rate, before fees.")
-    cols = {"lo95": "Low 95%", "p50": "Most likely", "hi95": "High 95%", "lo80": "Low 80%", "hi80": "High 80%"}
-    first = days[days["h"] <= 10]
-    daily = pd.DataFrame({"Date": first["date"].dt.strftime("%a %d %b %Y")})
-    for k, name in cols.items():
-        daily[name] = (first[k] * amount).map(gbp)
-    daily["Chance of improving"] = first["p_improve"].map(lambda p: f"{p:.0%}")
-    st.markdown("**Next 10 business days**")
-    st.dataframe(daily, hide_index=True, width="stretch")
-
-    to_dl = days[days["date"].dt.date <= deadline]
-    if to_dl.empty:
-        to_dl = days.head(1)
-    wk = to_dl.groupby(to_dl["date"].dt.to_period("W-SUN").dt.start_time).agg(
-        lo95=("lo95", "min"), p50=("p50", "last"), hi95=("hi95", "max"))
-    weekly = pd.DataFrame({"Week starting": wk.index.strftime("%d %b %Y"),
-                           "Low 95%": (wk["lo95"] * amount).map(gbp).values,
-                           "Most likely (end of week)": (wk["p50"] * amount).map(gbp).values,
-                           "High 95%": (wk["hi95"] * amount).map(gbp).values})
-    st.markdown("**Weekly ranges to your deadline**")
-    st.dataframe(weekly, hide_index=True, width="stretch")
-
-    if plan["tranches"]:
-        st.markdown("**Conversion schedule**")
-        st.dataframe(pd.DataFrame([{"Date": fmt_date(t["date"]), "Amount": money(t["amount"], ccy),
-                                    "Why this day": t.get("reason", "")} for t in plan["tranches"]]),
-                     hide_index=True, width="stretch")
+    ocfg = MC["app"]["outlook"]
+    large = float(ocfg["large_move"])
+    by_h = {d["h"]: d for d in bundle["days"]}
+    dl = deadline_day(bundle, deadline)
+    rows = [(r["bd"], r["label"], False) for r in ocfg["horizons"] if r["bd"] < dl["h"] and r["bd"] in by_h]
+    rows.append((dl["h"], f"Deadline<br><small>{fmt_date(dl['date'])}</small>", True))
+    st.markdown(f"**Outlook: will £1 cost more or less {ccy} than today?**")
+    st.caption(f"Chance that £1 costs more {ccy} than today (bad for you) at each date. "
+               f"A large move is {large:.0%} or more.")
+    out = []
+    for h, label, bold in rows:
+        d = by_h[h]
+        probs = outlook_probs(d, bundle["spot"], large)
+        segs = "".join(
+            f'<div style="width:{p * 100:.2f}%;background:{bg};color:{fg}">{f"{p:.0%}" if p >= 0.06 else ""}</div>'
+            for p, (_, bg, fg) in zip(probs, OUTLOOK_COLOURS))
+        w = "font-weight:700" if bold else ""
+        out.append(f'<div class="fx-row"><div style="{w}">{label}</div><div class="fx-bar">{segs}</div>'
+                   f'<div class="fx-r" style="{w}">{probs[2] + probs[3]:.0%} dearer ·<br>'
+                   f"{gbp0(amount * d['lo95'])}–{gbp0(amount * d['hi95'])}</div></div>")
+    legend = "".join(f'<span style="background:{bg}"></span>{name}' for name, bg, _ in OUTLOOK_COLOURS)
+    html(f'{CSS}{"".join(out)}<div class="fx-leg">{legend}</div>')
+    st.caption(f"Right: chance £1 costs more {ccy}, and the 95% range of pounds you'd receive for "
+               f"{md(money(amount, ccy))}, before fees.")
 
 
 def why(bundle: dict, pair: str, deadline: dt.date) -> None:
@@ -183,8 +286,8 @@ def why(bundle: dict, pair: str, deadline: dt.date) -> None:
 
     last = deadline_day(bundle, deadline)
     st.markdown(f"**Direction signal:** {'ON' if last.get('gate_on') else 'OFF'} for your deadline "
-                f"(historical hit rate {last.get('hit_rate', float('nan')):.0%}). When OFF the most likely value "
-                "is today's rate.")
+                f"(historical hit rate {last.get('hit_rate', float('nan')):.0%}). When OFF the ranges "
+                "are centred on today's rate.")
     gate = bundle.get("gate") or {}
     if gate:
         g = pd.DataFrame([{"Horizon (business days)": int(h), "Signal on": "yes" if v["gate_on"] else "no",
@@ -194,7 +297,7 @@ def why(bundle: dict, pair: str, deadline: dt.date) -> None:
 
     st.markdown("**Scheduled events before your deadline**")
     ev = pd.DataFrame(bundle.get("events") or [], columns=["date", "event", "event_type", "currency", "source_url"])
-    ev = ev[pd.to_datetime(ev["date"]).dt.date <= deadline]
+    ev = ev[pd.to_datetime(ev["date"]).dt.date <= deadline].assign(date=lambda x: x["date"].map(fmt_date))
     if ev.empty:
         st.caption("No scheduled events in the window.")
     else:
@@ -207,7 +310,7 @@ def why(bundle: dict, pair: str, deadline: dt.date) -> None:
     if news.empty:
         st.caption("No news-pulse data in the warehouse yet.")
     else:
-        st.dataframe(news, hide_index=True, width="stretch")
+        st.dataframe(news.assign(date=news["date"].map(fmt_date)), hide_index=True, width="stretch")
 
     st.markdown(f"**Slow-moving country risk ({country})** — context, not used in the model")
     risk = warehouse("SELECT indicator, max_by(value, date) AS value, max(date) AS date, "
@@ -216,7 +319,7 @@ def why(bundle: dict, pair: str, deadline: dt.date) -> None:
     if risk.empty:
         st.caption("No country-risk data in the warehouse yet.")
     else:
-        st.dataframe(risk, hide_index=True, width="stretch")
+        st.dataframe(risk.assign(date=risk["date"].map(fmt_date)), hide_index=True, width="stretch")
 
     st.markdown("**Data freshness**")
     fresh = pd.DataFrame(bundle.get("freshness") or [])
@@ -225,8 +328,8 @@ def why(bundle: dict, pair: str, deadline: dt.date) -> None:
     else:
         st.dataframe(fresh, hide_index=True, width="stretch")
     cm, cw = bundle.get("coverage_monitor") or {}, bundle.get("calibration_window") or {}
-    st.caption(f"Model {bundle.get('model')} · forecast as of {bundle.get('as_of')} · config {bundle.get('config_hash')}"
-               f" · calibrated on {cw.get('start')} to {cw.get('end')} ({cw.get('n')} days)"
+    st.caption(f"Model {bundle.get('model')} · forecast as of {fmt_date(bundle.get('as_of'))} · config {bundle.get('config_hash')}"
+               f" · calibrated on {fmt_date(cw.get('start'))} to {fmt_date(cw.get('end'))} ({cw.get('n')} days)"
                + (f" · last {cm['n']} forecasts inside the 95% range: {cm['rolling95']:.0%}"
                   + (" (outside target, under review)" if cm.get("flag") else "") if cm.get("n") else "")
                + ". Not financial advice.")
@@ -300,20 +403,25 @@ appetites = list(PLAN_CFG["appetite"])
 c1, c2, c3 = st.columns(3)
 pair = PAIRS[c1.selectbox("Currency pair", list(PAIRS))]
 ccy = MC["pairs"][pair]["currency"]
-amount = c2.number_input(f"Amount ({ccy})", min_value=1.0, value=DEFAULT_AMOUNT.get(ccy, 10_000.0),
-                         step=DEFAULT_AMOUNT.get(ccy, 10_000.0) / 20, format="%.2f", key=f"amount_{ccy}")
-deadline = c3.date_input("Deadline", value=today + dt.timedelta(days=30), min_value=today + dt.timedelta(days=1),
-                         max_value=today + dt.timedelta(days=MC["max_deadline_days"]))
+amount = parse_amount(c2.text_input(f"Amount ({ccy})", value=f"{DEFAULT_AMOUNT.get(ccy, 10_000.0):,.0f}",
+                                    key=f"amount_{ccy}"))
+if amount is None:
+    st.error("Please enter a positive amount, e.g. 10,000.")
+    st.stop()
+c2.caption(md(money(amount, ccy)))
+deadlines = [today + dt.timedelta(days=i) for i in range(1, MC["max_deadline_days"] + 1)]
+deadline = c3.selectbox("Deadline", deadlines, index=min(29, len(deadlines) - 1), format_func=fmt_date)
 c4, c5 = st.columns(2)
 tranches = c4.number_input("Number of tranches", tr["min"], tr["max"], tr["default"])
-appetite = c5.radio("Risk appetite", appetites, index=appetites.index(PLAN_CFG["default_appetite"]), horizontal=True)
+appetite = c5.radio("Risk appetite (optional)", appetites, index=None, horizontal=True, format_func=str.capitalize,
+                    help=f"Leave blank to use {PLAN_CFG['default_appetite']}.") or PLAN_CFG["default_appetite"]
 
 bundle = friendly(load_bundle, pair)
 if bundle.get("_synthetic"):
     st.warning("SYNTHETIC DATA: demo bundle, not a real forecast.")
 
 st.subheader("2. Snapshot")
-st.metric(f"Mid-market rate (1 {ccy} → GBP)", f"£{bundle['spot']:.6g}",
+st.metric("Mid-market rate", f"£1 = {per_gbp(bundle['spot'], ccy)}",
           help=f"Latest rate, dated {fmt_date(bundle['spot_date'])}")
 
 if st.query_params.get("admin") == "1":
@@ -343,7 +451,7 @@ if not paid:
 # ---------------------------------------------------------------- results
 st.subheader("3. Your plan")
 plan = friendly(run_plan, bundle, amount, deadline, int(tranches), appetite, CFG)
-result_card(bundle, plan, ccy, deadline)
+result_card(bundle, plan, ccy, deadline, amount)
 with st.expander("See details"):
     details(bundle, plan, amount, ccy, deadline)
 with st.expander("Why this forecast"):
