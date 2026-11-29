@@ -156,8 +156,11 @@ def by_date(bundle: dict) -> dict:
 
 
 def parse_amount(text: str) -> float | None:
+    text = text.strip()
+    if not re.fullmatch(r"\d+(\.\d+)?|\d{1,3}(,\d{3})+(\.\d+)?", text):
+        return None
     try:
-        x = float(text.replace(",", "").replace(" ", ""))
+        x = float(text.replace(",", ""))
     except ValueError:
         return None
     return x if x > 0 and x == x and x != float("inf") else None
