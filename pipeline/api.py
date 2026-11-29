@@ -177,14 +177,14 @@ def compute_bundle(inputs: dict, cfg: dict, vol_kind: str = "harx", groups=None)
             "normal_drop95": float(np.nanmedian(drops)) if np.isfinite(drops).any() else np.nan,
         }
 
-    s1 = paths[1]["sigma"]
+    day_sig = daily_sigma(paths, H, max_h)  # (n, max_h): per-day sigma implied by the fitted sigma_h curve
     lb = int(m["plan"]["high_sigma_lookback_bd"])
-    thr = float(np.nanquantile(s1[max(T - lb + 1, 0) : T + 1], m["plan"]["high_sigma_quantile"]))
-    days, prev_var = [], 0.0
+    past = day_sig[max(T - lb, 0) : T]
+    thr = float(np.nanquantile(past, m["plan"]["high_sigma_quantile"])) if np.isfinite(past).any() else np.inf
+    days = []
     for d in _interp_days(fit, H, max_h):
         mu, sg = d["mu"], d["sigma"]
-        day_sigma = np.sqrt(max(sg**2 - prev_var, 0.0))
-        prev_var = sg**2
+        day_sigma = day_sig[T, d["h"] - 1]
         days.append({
             "h": d["h"], "date": (dates[T] + pd.offsets.BDay(d["h"])).date().isoformat(), "fitted": d["fitted"],
             "mu": _f(mu), "sigma": _f(sg), "p50": _f(S * np.exp(mu)),
@@ -232,6 +232,20 @@ def compute_bundle(inputs: dict, cfg: dict, vol_kind: str = "harx", groups=None)
         "feats_hash": feats_hash(feats),
     }
     return bundle, details
+
+
+def daily_sigma(paths: dict, H: list[int], max_h: int) -> np.ndarray:
+    """Per-day sigma for future day k at every origin: sqrt((sigma_h2^2 - sigma_h1^2) / (h2 - h1)) for k in (h1, h2],
+    between consecutive fitted horizons (sigma_0 = 0). Compared with the same quantity over the trailing year
+    (pooled over k), so the high-sigma threshold is like-for-like across horizons."""
+    n = len(paths[H[0]]["sigma"])
+    out = np.full((n, max_h), np.nan)
+    prev_h, prev_v = 0, np.zeros(n)
+    for h in H:
+        v = paths[h]["sigma"] ** 2
+        out[:, prev_h:h] = np.sqrt(np.clip((v - prev_v) / (h - prev_h), 0, None))[:, None]
+        prev_h, prev_v = h, v
+    return out
 
 
 def coverage_monitor(p1: dict, dates, T, cfg, pair, start, scores95=None) -> dict:

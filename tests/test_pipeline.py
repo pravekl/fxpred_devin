@@ -49,6 +49,7 @@ def test_bundle_shape(bundle):
         assert d["lo95"] < d["lo80"] < d["p50"] < d["hi80"] < d["hi95"]
         assert 0 <= d["p_improve"] <= 1 and 0 < d["normal_drop95"] < 1
     assert days[64]["sigma"] > days[0]["sigma"]
+    assert sum(d["high_sigma_day"] for d in days) < 40
     assert set(bundle["gate"]) == {str(h) for h in CFG["model"]["fitted_horizons"]}
     assert bundle["calibration_window"]["n"] == CFG["model"]["calibration"]["window_bd"]
     assert bundle["events"] and all(pd.Timestamp(e["date"]) > pd.Timestamp(bundle["spot_date"]) for e in bundle["events"])
