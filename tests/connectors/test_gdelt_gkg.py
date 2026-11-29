@@ -20,6 +20,8 @@ def test_classify_rules():
     assert gdelt_gkg.classify("ECON_WORLDCURRENCIES_THE_RUPEE", "1#Nepal#NP#NP#0#0#x") == []
     assert gdelt_gkg.classify("ECON_WORLDCURRENCIES_NIGERIAN_NAIRA", "") == ["NGN"]
     assert gdelt_gkg.classify("ECON_INFLATION", "1#Nigeria#NI#NI#0#0#x") == []
+    assert gdelt_gkg.classify("ECON_CURRENCY_EXCHANGE_RATE", "1#Nigeria#NI#NI#0#0#x") == ["NGN"]
+    assert gdelt_gkg.classify("ECON_WORLDCURRENCIES_DOLLAR", "1#Lagos#NI#NI05#0#0#x") == ["NGN"]
 
 
 def test_parse_file_tone():

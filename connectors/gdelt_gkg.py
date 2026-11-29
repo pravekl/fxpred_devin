@@ -2,7 +2,7 @@
 
 The DOC API rate-limits shared cloud IPs (HTTP 429 from Devin VMs and GitHub runners). The raw 15-minute
 GKG 2.1 files on data.gdeltproject.org have no API limit. An article counts for a currency when its V1Themes
-carry that currency's ECON_WORLDCURRENCIES_* theme, or the generic theme plus a location in the issuing
+carry that currency's ECON_WORLDCURRENCIES_* theme, or a generic currency/exchange-rate theme plus a location in the issuing
 country (FIPS code). Tone is the V1.5 average tone (first field), volume-weighted per UTC day.
 """
 from __future__ import annotations
@@ -17,13 +17,14 @@ import requests
 
 BASE = "https://data.gdeltproject.org/gdeltv2/{stamp}.gkg.csv.zip"
 THEMES = "ECON_WORLDCURRENCIES_"
+FX_THEME = "ECON_CURRENCY_EXCHANGE_RATE"  # counted as generic "EXCHANGE_RATE"
 RULES = {
     "USD": {"themes": {"US_DOLLAR", "US_DOLLARS", "UNITED_STATES_DOLLAR", "UNITED_STATES_DOLLARS"},
             "generic": {"DOLLAR", "DOLLARS"}, "fips": "US"},
     "INR": {"themes": {"INDIAN_RUPEE", "INDIAN_RUPEES"},
             "generic": {"RUPEE", "RUPEES", "THE_RUPEE"}, "fips": "IN"},
     "NGN": {"themes": {"NIGERIAN_NAIRA", "NAIRA", "THE_NAIRA"},
-            "generic": set(), "fips": "NI"},
+            "generic": {"EXCHANGE_RATE", "DOLLAR", "DOLLARS", "US_DOLLAR"}, "fips": "NI"},
 }
 COL_THEMES, COL_LOCATIONS, COL_TONE = 7, 9, 15
 csv.field_size_limit(10**9)
@@ -36,7 +37,10 @@ def query_label(cur: str) -> str:
 
 
 def classify(themes: str, locations: str) -> list[str]:
-    cur_themes = {t[len(THEMES):] for t in themes.split(";") if t.startswith(THEMES)}
+    tags = themes.split(";")
+    cur_themes = {t[len(THEMES):] for t in tags if t.startswith(THEMES)}
+    if FX_THEME in tags:
+        cur_themes.add("EXCHANGE_RATE")
     if not cur_themes:
         return []
     fips = {loc.split("#")[2] for loc in locations.split(";") if loc.count("#") >= 2}
