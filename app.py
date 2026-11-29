@@ -106,10 +106,13 @@ def deadline_day(bundle: dict, deadline: dt.date) -> dict:
 # ---------------------------------------------------------------- result sections
 GREEN, RED = "#1a7f37", "#cf222e"
 OUTLOOK_COLOURS = [("2%+ cheaper", "#8bb4e3", "#0b1f45"), ("Slightly cheaper", "#d6e4f5", "#0b1f45"),
-                   ("Slightly dearer", "#5f7393", "#ffffff"), ("2%+ dearer", "#0b1f45", "#ffffff")]
+                   ("Slightly more expensive", "#5f7393", "#ffffff"), ("2%+ more expensive", "#0b1f45", "#ffffff")]
 CSS = (
     "<style>"
-    ".fx-cal{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}"
+    ".fx-snap{display:flex;gap:48px;flex-wrap:wrap;padding:6px 4px}"
+    ".fx-snap .k{font-size:.9rem;opacity:.75}.fx-snap .v{font-size:2.3rem;font-weight:700;line-height:1.2}"
+    ".fx-tbl th.grp{text-align:center;border-bottom:2px solid rgba(128,128,128,.35)}"
+    ".fx-tbl .ev{opacity:.7;font-size:.78rem}"
     ".fx-cell{flex:0 0 150px;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 10px;"
     "font-size:.85rem;line-height:1.45}"
     ".fx-cell .d{font-weight:700}.fx-cell .s{opacity:.7;font-size:.75rem}"
@@ -169,18 +172,28 @@ def parse_amount(text: str) -> float | None:
 def calendar(bundle: dict, amount: float, ccy: str) -> None:
     today_gbp = amount * bundle["spot"]
     ev = {str(e["date"])[:10] for e in bundle.get("events") or []}
-    cells = []
+    head = ('<tr><th rowspan="2">Date</th><th colspan="3" class="grp">Low (95%)</th>'
+            '<th colspan="3" class="grp">High (95%)</th></tr>'
+            "<tr><th>£1 =</th><th>You get</th><th>vs today</th><th>£1 =</th><th>You get</th><th>vs today</th></tr>")
+    rows = []
     for d in [d for d in bundle["days"] if pd.Timestamp(d["date"]).date() > dt.date.today()][:10]:
         lo, hi = amount * d["lo95"], amount * d["hi95"]
-        flag = '<div class="s">⚑ scheduled event</div>' if str(d["date"])[:10] in ev else ""
-        cells.append(
-            f'<div class="fx-cell"><div class="d">{fmt_date(d["date"])}</div>'
-            f'<div class="s">{pd.Timestamp(d["date"]):%A}</div>'
-            f'<div>£1 = {per_gbp(d["hi95"], ccy)}–{per_gbp(d["lo95"], ccy)}</div>'
-            f"<div>{gbp0(lo)}–{gbp0(hi)}</div>"
-            f"<div>{diff(lo - today_gbp)} / {diff(hi - today_gbp)}</div>{flag}</div>")
-    st.markdown("**Next 10 business days** · 95% range, and the difference vs converting today")
-    html(f'{CSS}<div class="fx-cal">{"".join(cells)}</div>')
+        flag = ' <span class="ev">⚑ event</span>' if str(d["date"])[:10] in ev else ""
+        rows.append(f'<tr class="fx-day"><td>{pd.Timestamp(d["date"]):%a} {fmt_date(d["date"])}{flag}</td>'
+                    f'<td>{per_gbp(d["lo95"], ccy)}</td><td>{gbp0(lo)}</td><td>{diff(lo - today_gbp)}</td>'
+                    f'<td>{per_gbp(d["hi95"], ccy)}</td><td>{gbp0(hi)}</td><td>{diff(hi - today_gbp)}</td></tr>')
+    st.markdown("**Next 10 business days**")
+    html(f'{CSS}<table class="fx-tbl">{head}{"".join(rows)}</table>')
+
+
+def snapshot(bundle: dict, amount: float, ccy: str) -> None:
+    fee = amount * bundle["spot"] * MC["pairs"][bundle["pair"]]["fee_estimate_pct"]
+    with st.container(border=True):
+        html(f'{CSS}<div class="fx-snap"><div><div class="k">Rate today</div>'
+             f'<div class="v">£1 = {per_gbp(bundle["spot"], ccy)}</div></div>'
+             f'<div><div class="k">You get today for {money(amount, ccy)}</div>'
+             f'<div class="v">{gbp(amount * bundle["spot"])}</div></div></div>')
+        st.caption(md(f"Rate dated {fmt_date(bundle['spot_date'])}. Before fees (est. {gbp(fee)})."))
 
 
 def plan_table(bundle: dict, plan: dict, ccy: str) -> None:
@@ -216,8 +229,6 @@ def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date, amount: f
         st.success("**Opportunity:** today's rate is better than yesterday's 1-day forecast high (P90).")
     d = plan["direction"]
     with st.container(border=True):
-        st.markdown(md(f"Today you'd receive **{gbp(plan['today_gbp'])}** for {money(amount, ccy)} "
-                       f"at £1 = {per_gbp(bundle['spot'], ccy)} (mid-market, est. fee {gbp(plan['fee_estimate_gbp'])})."))
         line = d["label"].rstrip()
         line += "" if line.endswith((".", "!", "?")) else "."
         if d.get("gate_on"):
@@ -268,7 +279,7 @@ def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date
             for p, (_, bg, fg) in zip(probs, OUTLOOK_COLOURS))
         w = "font-weight:700" if bold else ""
         out.append(f'<div class="fx-row"><div style="{w}">{label}</div><div class="fx-bar">{segs}</div>'
-                   f'<div class="fx-r" style="{w}">{probs[2] + probs[3]:.0%} dearer ·<br>'
+                   f'<div class="fx-r" style="{w}">{probs[2] + probs[3]:.0%} more expensive ·<br>'
                    f"{gbp0(amount * d['lo95'])}–{gbp0(amount * d['hi95'])}</div></div>")
     legend = "".join(f'<span style="background:{bg}"></span>{name}' for name, bg, _ in OUTLOOK_COLOURS)
     html(f'{CSS}{"".join(out)}<div class="fx-leg">{legend}</div>')
@@ -392,12 +403,11 @@ if "email" not in st.session_state:
             st.error("Please enter a valid email address.")
     st.stop()
 
-with st.sidebar:
-    st.write(f"Signed in as **{st.session_state['email']}**")
-    st.caption("Demo: authentication mocked.")
-    if st.button("Sign out"):
-        st.session_state.clear()
-        st.rerun()
+_, h_email, h_out = st.columns([8, 3, 1], vertical_alignment="center")
+h_email.markdown(f"<div style='text-align:right'>{st.session_state['email']}</div>", unsafe_allow_html=True)
+if h_out.button("Sign out"):
+    st.session_state.clear()
+    st.rerun()
 
 # ---------------------------------------------------------------- inputs
 st.subheader("1. Your conversion")
@@ -425,8 +435,7 @@ if bundle.get("_synthetic"):
     st.warning("SYNTHETIC DATA: demo bundle, not a real forecast.")
 
 st.subheader("2. Snapshot")
-st.metric("Mid-market rate", f"£1 = {per_gbp(bundle['spot'], ccy)}",
-          help=f"Latest rate, dated {fmt_date(bundle['spot_date'])}")
+snapshot(bundle, amount, ccy)
 
 if st.query_params.get("admin") == "1":
     admin(pair, amount, deadline, int(tranches), appetite)

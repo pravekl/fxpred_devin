@@ -53,10 +53,10 @@ def test_login_rejects_bad_email_then_accepts():
 
 def test_paywall_blocks_until_paid():
     at = run(paid=False)
-    assert "Today you'd receive" not in text(at)
+    assert "Your plan" not in text(at)
     assert any("Unlock" in b.label for b in at.button)
     next(b for b in at.button if b.label == "I've completed payment").click().run()
-    assert "Today you'd receive" in text(at)
+    assert 'class="fx-tbl"' in text(at)
 
 
 def test_query_param_paid_unlocks():
@@ -64,7 +64,7 @@ def test_query_param_paid_unlocks():
     at.session_state["email"] = "a@b.com"
     at.query_params["paid"] = "1"
     at.run()
-    assert "Today you'd receive" in text(at)
+    assert 'class="fx-tbl"' in text(at)
 
 
 @pytest.mark.parametrize("pair", ["USDGBP", "INRGBP", "NGNGBP"])
@@ -73,10 +73,11 @@ def test_result_card_sentences(pair):
     assert not at.exception
     t = text(at)
     ccy = pair[:3]
-    assert re.search(r"Today you'd receive \*\*£[\d,]+\.\d\d\*\* for \S+[\d,]+\.\d\d at £1 = \S+[\d,.]+ "
-                     r"\(mid-market, est\. fee £[\d,]+\.\d\d\)\.", t)
+    assert re.search(r"Rate today</div><div class=\"v\">£1 = \S+[\d,.]+</div>", t)
+    assert re.search(r"You get today for \S+[\d,]+\.\d\d</div><div class=\"v\">£[\d,]+\.\d\d<", t)
+    assert "mid-market" not in t.lower() and "dearer" not in t.lower()
     assert "most likely" not in t.lower() and "worst realistic" not in t.lower()
-    assert t.count('class="fx-cell"') == 10 and 'class="fx-tbl"' in t and "Total" in t
+    assert t.count('class="fx-day"') == 10 and "Low (95%)" in t and "High (95%)" in t and 'class="fx-tbl"' in t and "Total" in t
     assert re.search(r"\d\d \w{3} \d{4}", t)
     hit_line = "This signal was right 56% of the time over the last 2 years."
     assert (hit_line in t) == (pair == "INRGBP")  # gate ON only in the INR fixture
@@ -99,7 +100,7 @@ def test_details_and_why_tables():
     labels = [e.label for e in at.expander]
     assert "See details" in labels and "Why this forecast" in labels
     cols = [list(df.value.columns) for df in at.dataframe]
-    assert text(at).count('class="fx-row"') >= 2 and "2%+ dearer" in text(at)
+    assert text(at).count('class="fx-row"') >= 2 and "2%+ more expensive" in text(at)
     assert any("Feature group" in c for c in cols)
     assert "context, not used in the model" in text(at)
 
@@ -147,6 +148,8 @@ def test_amount_with_commas_and_optional_appetite():
     assert at.radio[0].value is None  # appetite is optional; planner falls back to the default
     at.text_input[0].input("1,234,567").run()
     assert not at.exception and "1,234,567.00" in text(at)
+    at.text_input[0].input("1,00,000").run()
+    assert not at.error and "100,000.00" in text(at)
     at.text_input[0].input("abc").run()
     assert at.error and "positive amount" in at.error[0].value
 
