@@ -31,6 +31,8 @@ calibration:
   per_h_max: 20                 # per pair x h for h <= 20
   pooled_from_h: 10             # pooled across h >= 10 for h > 20
   recalibrate_weekday: 0        # Monday
+  refit_every_bd: 5             # walk-forward model refit cadence
+  path_margin_bd: 70            # extra origins before the calibration window
   coverage_monitor: {window: 60, low: 0.92, high: 0.98}
 
 evaluation:
@@ -47,6 +49,7 @@ plan:
   high_sigma_quantile: 0.80
   high_sigma_lookback_bd: 252
   tilt: {improve: 0.55, worsen: 0.45, strength: 0.5}
+  holidays: {skip: true, home: {country: GB, subdiv: ENG}}   # tranches avoid UK + foreign-country public holidays
 
 app:
   cache_ttl_seconds: 21600

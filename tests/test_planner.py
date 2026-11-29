@@ -170,3 +170,10 @@ if __name__ == "__main__":  # regenerate the fixture
                          events=["2026-12-10", "2026-12-18", "2027-01-14", "2027-02-04"],
                          high_sigma=["2026-12-11", "2027-01-15", "2027-02-05", "2027-02-26"])
     FIXTURE.write_text(json.dumps(b, indent=1) + "\n")
+
+
+def test_public_holidays_skipped():
+    b = synthetic_bundle(0.004, pair="NGNGBP")
+    plan = make_plan(b, 1_000_000.0, "2027-01-08", 8, "balanced")
+    dates = {t["date"] for t in plan["tranches"]}
+    assert not dates & {"2026-12-25", "2026-12-28", "2027-01-01"}

@@ -131,8 +131,10 @@ def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date) -> None:
             st.markdown(f"- {r}")
     cw = bundle.get("calibration_window") or {}
     if cw.get("post_unification_only"):
-        st.info(f"NGN: this model is trained and calibrated on post-unification data only "
-                f"(from {fmt_date(cw['start'])}, {cw.get('n', '?')} business days).")
+        unif = MC["calibration"]["ngn_unification_date"]
+        st.info(f"NGN: this model uses only data from after the naira's unification on "
+                f"{fmt_date(unif)}; its ranges are calibrated on the last {cw.get('n', '?')} business days "
+                f"(from {fmt_date(cw['start'])}).")
 
 
 def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date) -> None:

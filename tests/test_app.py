@@ -82,7 +82,7 @@ def test_result_card_sentences(pair):
     hit_line = "This signal was right 56% of the time over the last 2 years."
     assert (hit_line in t) == (pair == "INRGBP")  # gate ON only in the INR fixture
     infos = " ".join(i.value for i in at.info)
-    assert ("post-unification data only" in infos) == (pair == "NGNGBP")
+    assert ("after the naira's unification" in infos) == (pair == "NGNGBP")
     assert any("SYNTHETIC" in w.value for w in at.warning)
 
 

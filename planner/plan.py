@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 from datetime import date
 
+import holidays
 import numpy as np
 
 import v3config
@@ -64,6 +65,19 @@ def _pick_evenly(candidates: list, n: int) -> list:
     return [candidates[i] for i in idx]
 
 
+def public_holidays(pair: str | None, years, mcfg: dict) -> set:
+    """UK (home) public holidays plus the foreign country's, for the given years."""
+    hcfg = mcfg["plan"].get("holidays") or {}
+    if not hcfg.get("skip", False):
+        return set()
+    home = hcfg["home"]
+    out = set(holidays.country_holidays(home["country"], subdiv=home.get("subdiv"), years=years))
+    country = (mcfg["pairs"].get(pair) or {}).get("country") if pair else None
+    if country:
+        out |= set(holidays.country_holidays(country, years=years))
+    return out
+
+
 def make_plan(bundle: dict, amount: float, deadline, tranches: int, appetite: str,
               cfg: dict | None = None, today: date | None = None) -> dict:
     mcfg = _plan_cfg(cfg)
@@ -91,7 +105,9 @@ def make_plan(bundle: dict, amount: float, deadline, tranches: int, appetite: st
     d_deadline = drop95(dl["lo95"], spot)
     tol = tolerance(dl["normal_drop95"], appetite, mcfg)
 
-    # Candidate tranche days: skip event days and high-sigma days.
+    # Candidate tranche days: skip public holidays, event days and high-sigma days.
+    hols = public_holidays(bundle.get("pair"), range(today.year, deadline.year + 1), mcfg)
+    window = [d for d in window if _to_date(d["date"]) not in hols] or window
     event_dates = {_to_date(e["date"]) for e in bundle.get("events", [])}
     candidates = [d for d in window if _to_date(d["date"]) not in event_dates and not d.get("high_sigma_day")]
     skipped = len(window) - len(candidates)

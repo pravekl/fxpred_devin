@@ -22,8 +22,9 @@ import v3config
 from models import conformal, direction, ridge, vol
 
 NGN_UNIFICATION_PLACEHOLDER = "2023-06-14"  # TODO-verify: used only if calibration.ngn_unification_date is null
-REFIT_EVERY_BD = 5  # proposed yaml key: calibration.refit_every_bd
-PATH_MARGIN_BD = 70  # extra origins before the calibration window (rolling coverage fallback)
+_CAL = v3config.load()["model"]["calibration"]
+REFIT_EVERY_BD = int(_CAL["refit_every_bd"])
+PATH_MARGIN_BD = int(_CAL["path_margin_bd"])  # extra origins before the calibration window (rolling coverage fallback)
 _CACHE_SIZE = 32
 _INPUTS: "OrderedDict[str, dict]" = OrderedDict()  # trace_id -> inputs, used by pipeline.trace.make_trace
 
