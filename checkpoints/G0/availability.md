@@ -11,7 +11,7 @@ samples in `data/snapshots/`. Live `connectors.run_all` on 2026-11-29 into `data
 | fred | 2026-11-26 | 9012 | ok (keyless csv) |
 | fx_cbn | 2026-11-27 | 12203 | ok |
 | fx_frankfurter | 2026-11-27 | 17 | ok |
-| gdelt_doc | NaT | 0 | error: RateLimitError:  |
+| gdelt_doc | 2026-11-28 | 9 | ok (GKG raw-file fallback: DOC API returned 429) |
 | gpr | 2026-11-23 | 47412 | ok (no country index for NGA) |
 | wise_quotes | NaT | 0 | disabled |
 
@@ -29,14 +29,14 @@ samples in `data/snapshots/`. Live `connectors.run_all` on 2026-11-29 into `data
 | gpr daily GPRD (+ACT, THREAT) | Y | daily, file updated Mondays | 1985-01-01..2026-11-23 | 15302/series | 0–7 days |
 | gpr country monthly IND, GBR, USA | Y (**no Nigeria**) | monthly | 1985-01..2026-10 | 502/country | ~2 days after month end |
 | events (FOMC, BoE, RBI, CBN, US CPI, UK CPI) | Y | scheduled | 2016-01-14..2027-03-24 | 584 | 0 (known in advance) |
-| gdelt_doc | **N from this VM** (HTTP 429 every request) | daily | — | 0 | — |
+| gdelt_doc | **Y via raw GKG 2.1 files** (DOC API: HTTP 429 from VM and GitHub runners) | daily (15-min files) | 2026-11-26 → 2026-11-28 (3-day fallback backfill) | 9 | — |
 | context_slow: OECD CRC (IND 3, NGA 6), OECD CLI (USA/GBR/IND), WB reserves months + CPI (US/GB/IN/NG) | Y | irregular / monthly / annual | to 2026-10 (CLI), 2025 (WB) | 2559 | months |
 | wise_quotes | disabled (no WISE_TOKEN) | — | — | 0 | — |
 
 ## Verdicts
 - **NGN daily:** yes — Frankfurter `providers=cbn` (CBN official rate), daily on Nigerian business days; matches CBN's own feed to rounding (max rel. diff 4.9e-5). No fallback; provider stored per row.
 - **NGN unification:** 2023-06-14, CBN press release "Operational Changes to the Foreign Exchange Market" (ref CCD\PR\GEN\01\14-06-2023) — see `data/manual/ngn_unification.md`. 844 NGN business days since (≥ 250 ✔).
-- **GDELT history depth:** unverified — the API rate-limited every request from this VM (429). Connector + synthetic-fixture tests exist; it is context-only.
+- **GDELT:** DOC API returns 429 from cloud IPs, so `gdelt_gkg` parses raw GKG 2.1 files (`ECON_WORLDCURRENCIES_*` themes + location filter, V1.5 tone). Sample daily volume: USD ~1,150–1,474, INR 72–146, NGN 33–63. Backfill capped at 3 days (~240 MB/day). Context only.
 - **FRED:** keyless official CSV used (no FRED_API_KEY); API path unit-tested only.
 
 ## Unverified / excluded
