@@ -118,7 +118,8 @@ def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date) -> None:
                     f"In 19 out of 20 cases between {gbp(plan['lo95_gbp'])} and {gbp(plan['hi95_gbp'])}.")
         st.markdown(f"Worst realistic case: **{gbp(plan['lo95_gbp'])}** ({plan['drop95_deadline']:.1%} less than "
                     f"today). Your tolerance for {ccy}: {plan['tol']:.1%}.")
-        line = d["label"]
+        line = d["label"].rstrip()
+        line += "" if line.endswith((".", "!", "?")) else "."
         if d.get("gate_on"):
             line += (f" This signal was right {d['hit_rate']:.0%} of the time over the last "
                      f"{MC['evaluation']['test_years']} years.")
