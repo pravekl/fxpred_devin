@@ -1,0 +1,456 @@
+date,event,event_type,currency,source_url
+2016-01-14,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-01-19,UK CPI release (December 2015),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2015
+2016-01-20,US CPI release (December 2015),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01202016.htm
+2016-01-27,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-02-04,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-02-16,UK CPI release (January 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2016
+2016-02-19,US CPI release (January 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02192016.htm
+2016-03-16,US CPI release (February 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03162016.htm
+2016-03-16,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-03-17,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-03-22,UK CPI release (February 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/feb2016
+2016-04-12,UK CPI release (March 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/mar2016
+2016-04-14,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-04-14,US CPI release (March 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04142016.htm
+2016-04-27,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-05-12,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-05-17,UK CPI release (April 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/apr2016
+2016-05-17,US CPI release (April 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05172016.htm
+2016-06-14,UK CPI release (May 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2016
+2016-06-15,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-06-16,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-06-16,US CPI release (May 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06162016.htm
+2016-07-14,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-07-15,US CPI release (June 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07152016.htm
+2016-07-19,UK CPI release (June 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2016
+2016-07-27,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-08-04,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-08-16,UK CPI release (July 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2016
+2016-08-16,US CPI release (July 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08162016.htm
+2016-09-13,UK CPI release (August 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/aug2016
+2016-09-15,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-09-16,US CPI release (August 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09162016.htm
+2016-09-21,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-10-18,UK CPI release (September 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/sept2016
+2016-10-18,US CPI release (September 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10182016.htm
+2016-11-02,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-11-03,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-11-15,UK CPI release (October 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/oct2016
+2016-11-17,US CPI release (October 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11172016.htm
+2016-12-13,UK CPI release (November 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/nov2016
+2016-12-14,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2016.htm
+2016-12-15,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2016-12-15,US CPI release (November 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12152016.htm
+2017-01-17,UK CPI release (December 2016),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/dec2016
+2017-01-18,US CPI release (December 2016),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01182017.htm
+2017-02-01,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-02-02,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2017-02-14,UK CPI release (January 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/jan2017
+2017-02-15,US CPI release (January 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02152017.htm
+2017-03-15,US CPI release (February 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03152017.htm
+2017-03-15,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-03-16,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2017-03-21,UK CPI release (February 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/feb2017
+2017-04-11,UK CPI release (March 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/mar2017
+2017-04-14,US CPI release (March 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04142017.htm
+2017-05-03,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-05-11,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2017-05-12,US CPI release (April 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05122017.htm
+2017-05-16,UK CPI release (April 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/apr2017
+2017-06-13,UK CPI release (May 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2017
+2017-06-14,US CPI release (May 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06142017.htm
+2017-06-14,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-06-15,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2017-07-14,US CPI release (June 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07142017.htm
+2017-07-18,UK CPI release (June 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2017
+2017-07-26,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-08-03,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2017-08-11,US CPI release (July 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08112017.htm
+2017-08-15,UK CPI release (July 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2017
+2017-09-12,UK CPI release (August 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/aug2017
+2017-09-14,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2017-09-14,US CPI release (August 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09142017.htm
+2017-09-20,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-10-13,US CPI release (September 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10132017.htm
+2017-10-17,UK CPI release (September 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2017
+2017-11-01,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-11-02,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2017-11-14,UK CPI release (October 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2017
+2017-11-15,US CPI release (October 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11152017.htm
+2017-12-12,UK CPI release (November 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2017
+2017-12-13,US CPI release (November 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12132017.htm
+2017-12-13,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2017.htm
+2017-12-14,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-01-12,US CPI release (December 2017),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01122018.htm
+2018-01-16,UK CPI release (December 2017),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2017
+2018-01-31,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-02-08,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-02-13,UK CPI release (January 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2018
+2018-02-14,US CPI release (January 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02142018.htm
+2018-03-13,US CPI release (February 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03132018.htm
+2018-03-20,UK CPI release (February 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2018
+2018-03-21,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-03-22,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-04-11,US CPI release (March 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04112018.htm
+2018-04-18,UK CPI release (March 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2018
+2018-05-02,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-05-10,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-05-10,US CPI release (April 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05102018.htm
+2018-05-23,UK CPI release (April 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2018
+2018-06-12,US CPI release (May 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06122018.htm
+2018-06-13,UK CPI release (May 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2018
+2018-06-13,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-06-21,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-07-12,US CPI release (June 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07122018.htm
+2018-07-18,UK CPI release (June 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2018
+2018-08-01,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-08-02,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-08-10,US CPI release (July 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08102018.htm
+2018-08-15,UK CPI release (July 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2018
+2018-09-13,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-09-13,US CPI release (August 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09132018.htm
+2018-09-19,UK CPI release (August 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2018
+2018-09-26,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-10-11,US CPI release (September 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10112018.htm
+2018-10-17,UK CPI release (September 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2018
+2018-11-01,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2018-11-08,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-11-14,UK CPI release (October 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2018
+2018-11-14,US CPI release (October 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11142018.htm
+2018-12-12,US CPI release (November 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12122018.htm
+2018-12-19,UK CPI release (November 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2018
+2018-12-19,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2018.htm
+2018-12-20,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-01-11,US CPI release (December 2018),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01112019.htm
+2019-01-16,UK CPI release (December 2018),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2018
+2019-01-30,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-02-07,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-02-13,UK CPI release (January 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2019
+2019-02-13,US CPI release (January 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02132019.htm
+2019-03-12,US CPI release (February 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03122019.htm
+2019-03-20,UK CPI release (February 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2019
+2019-03-20,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-03-21,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-04-10,US CPI release (March 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04102019.htm
+2019-04-17,UK CPI release (March 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2019
+2019-05-01,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-05-02,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-05-10,US CPI release (April 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05102019.htm
+2019-05-22,UK CPI release (April 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2019
+2019-06-12,US CPI release (May 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06122019.htm
+2019-06-19,UK CPI release (May 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2019
+2019-06-19,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-06-20,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-07-11,US CPI release (June 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07112019.htm
+2019-07-17,UK CPI release (June 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2019
+2019-07-31,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-08-01,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-08-13,US CPI release (July 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08132019.htm
+2019-08-14,UK CPI release (July 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2019
+2019-09-12,US CPI release (August 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09122019.htm
+2019-09-18,UK CPI release (August 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2019
+2019-09-18,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-09-19,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-10-10,US CPI release (September 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10102019.htm
+2019-10-16,UK CPI release (September 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2019
+2019-10-30,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-11-07,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2019-11-13,UK CPI release (October 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2019
+2019-11-13,US CPI release (October 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11132019.htm
+2019-12-11,US CPI release (November 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12112019.htm
+2019-12-11,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2019.htm
+2019-12-18,UK CPI release (November 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2019
+2019-12-19,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-01-14,US CPI release (December 2019),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01142020.htm
+2020-01-15,UK CPI release (December 2019),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2019
+2020-01-29,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-01-30,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-02-13,US CPI release (January 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02132020.htm
+2020-02-19,UK CPI release (January 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2020
+2020-03-03,FOMC rate decision (unscheduled),policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-03-11,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-03-11,US CPI release (February 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03112020.htm
+2020-03-15,FOMC rate decision (unscheduled),policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-03-19,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-03-25,UK CPI release (February 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2020
+2020-03-26,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-04-10,US CPI release (March 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04102020.htm
+2020-04-22,UK CPI release (March 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2020
+2020-04-29,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-05-07,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-05-12,US CPI release (April 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05122020.htm
+2020-05-20,UK CPI release (April 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2020
+2020-06-10,US CPI release (May 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06102020.htm
+2020-06-10,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-06-17,UK CPI release (May 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2020
+2020-06-18,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-07-14,US CPI release (June 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07142020.htm
+2020-07-15,UK CPI release (June 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2020
+2020-07-29,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-08-06,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-08-12,US CPI release (July 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08122020.htm
+2020-08-19,UK CPI release (July 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2020
+2020-09-11,US CPI release (August 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09112020.htm
+2020-09-16,UK CPI release (August 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2020
+2020-09-16,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-09-17,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-10-13,US CPI release (September 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10132020.htm
+2020-10-21,UK CPI release (September 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2020
+2020-11-05,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2020-11-05,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-11-12,US CPI release (October 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11122020.htm
+2020-11-18,UK CPI release (October 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2020
+2020-12-10,US CPI release (November 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12102020.htm
+2020-12-16,UK CPI release (November 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2020
+2020-12-16,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomchistorical2020.htm
+2020-12-17,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-01-13,US CPI release (December 2020),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01132021.htm
+2021-01-20,UK CPI release (December 2020),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2020
+2021-01-27,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-02-04,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-02-10,US CPI release (January 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02102021.htm
+2021-02-17,UK CPI release (January 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2021
+2021-03-10,US CPI release (February 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03102021.htm
+2021-03-17,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-03-18,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-03-24,UK CPI release (February 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2021
+2021-04-13,US CPI release (March 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04132021.htm
+2021-04-21,UK CPI release (March 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2021
+2021-04-28,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-05-06,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-05-12,US CPI release (April 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05122021.htm
+2021-05-19,UK CPI release (April 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2021
+2021-06-10,US CPI release (May 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06102021.htm
+2021-06-16,UK CPI release (May 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2021
+2021-06-16,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-06-24,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-07-13,US CPI release (June 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07132021.htm
+2021-07-14,UK CPI release (June 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2021
+2021-07-28,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-08-05,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-08-11,US CPI release (July 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08112021.htm
+2021-08-18,UK CPI release (July 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2021
+2021-09-14,US CPI release (August 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09142021.htm
+2021-09-15,UK CPI release (August 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2021
+2021-09-22,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-09-23,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-10-13,US CPI release (September 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10132021.htm
+2021-10-20,UK CPI release (September 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2021
+2021-11-03,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-11-04,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2021-11-10,US CPI release (October 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11102021.htm
+2021-11-17,UK CPI release (October 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2021
+2021-12-10,US CPI release (November 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12102021.htm
+2021-12-15,UK CPI release (November 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2021
+2021-12-15,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2021-12-16,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-01-12,US CPI release (December 2021),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01122022.htm
+2022-01-19,UK CPI release (December 2021),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2021
+2022-01-26,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-02-03,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-02-10,US CPI release (January 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02102022.htm
+2022-02-16,UK CPI release (January 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2022
+2022-03-10,US CPI release (February 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03102022.htm
+2022-03-16,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-03-17,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-03-23,UK CPI release (February 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2022
+2022-04-12,US CPI release (March 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04122022.htm
+2022-04-13,UK CPI release (March 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2022
+2022-05-04,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-05-05,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-05-11,US CPI release (April 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05112022.htm
+2022-05-18,UK CPI release (April 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2022
+2022-06-10,US CPI release (May 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06102022.htm
+2022-06-15,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-06-16,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-06-22,UK CPI release (May 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2022
+2022-07-13,US CPI release (June 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07132022.htm
+2022-07-20,UK CPI release (June 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2022
+2022-07-27,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-08-04,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-08-10,US CPI release (July 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08102022.htm
+2022-08-17,UK CPI release (July 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2022
+2022-09-13,US CPI release (August 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09132022.htm
+2022-09-14,UK CPI release (August 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2022
+2022-09-21,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-09-22,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-10-13,US CPI release (September 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10132022.htm
+2022-10-19,UK CPI release (September 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2022
+2022-11-02,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-11-03,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2022-11-10,US CPI release (October 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11102022.htm
+2022-11-16,UK CPI release (October 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2022
+2022-12-13,US CPI release (November 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12132022.htm
+2022-12-14,UK CPI release (November 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2022
+2022-12-14,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2022-12-15,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-01-12,US CPI release (December 2022),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01122023.htm
+2023-01-18,UK CPI release (December 2022),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2022
+2023-02-01,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-02-02,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-02-14,US CPI release (January 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02142023.htm
+2023-02-15,UK CPI release (January 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2023
+2023-03-14,US CPI release (February 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03142023.htm
+2023-03-22,UK CPI release (February 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2023
+2023-03-22,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-03-23,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-04-12,US CPI release (March 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04122023.htm
+2023-04-19,UK CPI release (March 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2023
+2023-05-03,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-05-10,US CPI release (April 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05102023.htm
+2023-05-11,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-05-24,UK CPI release (April 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2023
+2023-06-13,US CPI release (May 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06132023.htm
+2023-06-14,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-06-21,UK CPI release (May 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2023
+2023-06-22,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-07-12,US CPI release (June 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07122023.htm
+2023-07-19,UK CPI release (June 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2023
+2023-07-26,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-08-03,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-08-10,US CPI release (July 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08102023.htm
+2023-08-16,UK CPI release (July 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2023
+2023-09-13,US CPI release (August 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09132023.htm
+2023-09-20,UK CPI release (August 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2023
+2023-09-20,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-09-21,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-10-12,US CPI release (September 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10122023.htm
+2023-10-18,UK CPI release (September 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2023
+2023-11-01,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-11-02,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-11-14,US CPI release (October 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11142023.htm
+2023-11-15,UK CPI release (October 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2023
+2023-12-12,US CPI release (November 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12122023.htm
+2023-12-13,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2023-12-14,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2023-12-20,UK CPI release (November 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2023
+2024-01-11,US CPI release (December 2023),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01112024.htm
+2024-01-17,UK CPI release (December 2023),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2023
+2024-01-31,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-02-01,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2024-02-13,US CPI release (January 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02132024.htm
+2024-02-14,UK CPI release (January 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2024
+2024-03-12,US CPI release (February 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03122024.htm
+2024-03-20,UK CPI release (February 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2024
+2024-03-20,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-03-21,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2024-04-10,US CPI release (March 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04102024.htm
+2024-04-17,UK CPI release (March 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2024
+2024-05-01,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-05-09,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2024-05-15,US CPI release (April 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05152024.htm
+2024-05-22,UK CPI release (April 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2024
+2024-06-12,US CPI release (May 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06122024.htm
+2024-06-12,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-06-19,UK CPI release (May 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2024
+2024-06-20,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2024-07-11,US CPI release (June 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07112024.htm
+2024-07-17,UK CPI release (June 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2024
+2024-07-31,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-08-01,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2024-08-14,UK CPI release (July 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2024
+2024-08-14,US CPI release (July 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08142024.htm
+2024-09-11,US CPI release (August 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09112024.htm
+2024-09-18,UK CPI release (August 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2024
+2024-09-18,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-09-19,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2024-10-10,US CPI release (September 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10102024.htm
+2024-10-16,UK CPI release (September 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2024
+2024-11-07,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2024-11-07,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-11-13,US CPI release (October 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11132024.htm
+2024-11-20,UK CPI release (October 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2024
+2024-12-11,US CPI release (November 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12112024.htm
+2024-12-18,UK CPI release (November 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2024
+2024-12-18,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2024-12-19,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-01-15,UK CPI release (December 2024),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2024
+2025-01-15,US CPI release (December 2024),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01152025.htm
+2025-01-29,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-02-06,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-02-12,US CPI release (January 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02122025.htm
+2025-02-19,UK CPI release (January 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2025
+2025-03-12,US CPI release (February 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03122025.htm
+2025-03-19,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-03-20,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-03-26,UK CPI release (February 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2025
+2025-04-10,US CPI release (March 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04102025.htm
+2025-04-16,UK CPI release (March 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2025
+2025-05-07,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-05-08,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-05-13,US CPI release (April 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05132025.htm
+2025-05-21,UK CPI release (April 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2025
+2025-06-11,US CPI release (May 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06112025.htm
+2025-06-18,UK CPI release (May 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2025
+2025-06-18,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-06-19,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-07-15,US CPI release (June 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07152025.htm
+2025-07-16,UK CPI release (June 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2025
+2025-07-30,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-08-07,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-08-12,US CPI release (July 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08122025.htm
+2025-08-20,UK CPI release (July 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2025
+2025-09-11,US CPI release (August 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09112025.htm
+2025-09-17,UK CPI release (August 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2025
+2025-09-17,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-09-18,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-10-22,UK CPI release (September 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2025
+2025-10-24,US CPI release (September 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10242025.htm
+2025-10-29,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-11-06,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-11-19,UK CPI release (October 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2025
+2025-12-10,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2025-12-17,UK CPI release (November 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/november2025
+2025-12-18,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/-/media/boe/files/monetary-policy-summary-and-minutes/mpcvoting.xlsx
+2025-12-18,US CPI release (November 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_12182025.htm
+2026-01-13,US CPI release (December 2025),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_01132026.htm
+2026-01-21,UK CPI release (December 2025),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/december2025
+2026-01-28,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-02-05,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2026-02-13,US CPI release (January 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_02132026.htm
+2026-02-18,UK CPI release (January 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/january2026
+2026-03-11,US CPI release (February 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_03112026.htm
+2026-03-18,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-03-19,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2026-03-25,UK CPI release (February 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/february2026
+2026-04-10,US CPI release (March 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_04102026.htm
+2026-04-22,UK CPI release (March 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/march2026
+2026-04-29,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-04-30,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2026-05-12,US CPI release (April 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_05122026.htm
+2026-05-20,UK CPI release (April 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/april2026
+2026-06-10,US CPI release (May 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_06102026.htm
+2026-06-17,UK CPI release (May 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/may2026
+2026-06-17,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-06-18,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2026-07-14,US CPI release (June 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_07142026.htm
+2026-07-22,UK CPI release (June 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/june2026
+2026-07-29,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-07-30,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2026-08-12,US CPI release (July 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_08122026.htm
+2026-08-19,UK CPI release (July 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/july2026
+2026-09-11,US CPI release (August 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_09112026.htm
+2026-09-16,UK CPI release (August 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/august2026
+2026-09-16,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-09-17,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2026-10-14,US CPI release (September 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_10142026.htm
+2026-10-21,UK CPI release (September 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/september2026
+2026-10-28,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-11-05,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2026-11-10,US CPI release (October 2026),cpi_release,USD,https://www.bls.gov/news.release/archives/cpi_11102026.htm
+2026-11-18,UK CPI release (October 2026),cpi_release,GBP,https://www.ons.gov.uk/economy/inflationandpriceindices/bulletins/consumerpriceinflation/october2026
+2026-12-09,FOMC rate decision,policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2026-12-10,US CPI release (November 2026),cpi_release,USD,https://www.bls.gov/schedule/news_release/cpi.htm
+2026-12-16,UK CPI release (November 2026),cpi_release,GBP,https://www.ons.gov.uk/releases/consumerpriceinflationuknovember2026
+2026-12-17,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2027-01-13,US CPI release (December 2026),cpi_release,USD,https://www.bls.gov/schedule/news_release/cpi.htm
+2027-01-20,UK CPI release (December 2026),cpi_release,GBP,https://www.ons.gov.uk/releases/consumerpriceinflationukdecember2026
+2027-01-27,FOMC rate decision (provisional),policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2027-02-04,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2027-02-11,US CPI release (January 2027),cpi_release,USD,https://www.bls.gov/schedule/news_release/cpi.htm
+2027-02-17,UK CPI release (January 2027),cpi_release,GBP,https://www.ons.gov.uk/releases/consumerpriceinflationukjanuary2027
+2027-03-10,US CPI release (February 2027),cpi_release,USD,https://www.bls.gov/schedule/news_release/cpi.htm
+2027-03-17,FOMC rate decision (provisional),policy_decision,USD,https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+2027-03-18,BoE MPC rate decision,policy_decision,GBP,https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates
+2027-03-24,UK CPI release (February 2027),cpi_release,GBP,https://www.ons.gov.uk/releases/consumerpriceinflationukfebruary2027
