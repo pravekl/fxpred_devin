@@ -41,25 +41,25 @@ def _query(con, sql: str, params=None) -> pd.DataFrame:
         return pd.DataFrame()
 
 
-def available_date(dates, source: str, cfg=None) -> pd.Series:
+def available_date(dates, source: str, cfg=None, series: str | None = None) -> pd.Series:
     """Date from which a row dated `dates` may be used, per features.yaml `sources.<source>`."""
     spec = _cfg(cfg)["features"]["sources"][source]
     d = pd.to_datetime(pd.Series(dates)).dt.normalize()
     if "lag_days" in spec:
         return d + pd.Timedelta(days=int(spec["lag_days"]))
-    lag = int(spec["lag_bd"])
+    lag = int((spec.get("series_lag_bd") or {}).get(series, spec["lag_bd"]))
     shifted = np.busday_offset(d.values.astype("datetime64[D]"), lag, roll="backward")
     # max() keeps weekend rows with lag 0 from becoming visible on the preceding Friday
     return pd.Series(np.maximum(pd.to_datetime(shifted).values, d.values), index=d.index)
 
 
-def asof(index: pd.DatetimeIndex, df: pd.DataFrame, source: str, cfg=None) -> pd.Series:
+def asof(index: pd.DatetimeIndex, df: pd.DataFrame, source: str, cfg=None, series: str | None = None) -> pd.Series:
     """Last value (by date) of df[date, value] whose availability date is <= each t in index."""
     if df.empty:
         return pd.Series(np.nan, index=index)
     df = df.dropna(subset=["value"]).copy()
     df["date"] = pd.to_datetime(df["date"])
-    df["avail"] = available_date(df["date"], source, cfg).values
+    df["avail"] = available_date(df["date"], source, cfg, series).values
     df = df.sort_values(["avail", "date"]).drop_duplicates("avail", keep="last")
     df = df.sort_values("avail")
     # a later-available row with an earlier date must not override a newer observation
@@ -105,7 +105,7 @@ def build_features(pair: str, con=None, cfg=None) -> pd.DataFrame:
     fred = _query(con, "SELECT date, series_id, value FROM fred_series")
     for name, sid in f["fred_ids"].items():
         sub = fred[fred["series_id"] == sid] if not fred.empty else fred
-        lvl = asof(idx, sub, "fred_series", cfg)
+        lvl = asof(idx, sub, "fred_series", cfg, series=sid)
         X[f"stress__{name}"] = lvl
         X[f"stress__{name}_chg{CHG_WINDOW}"] = _logchg(lvl, CHG_WINDOW)
 
