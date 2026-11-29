@@ -387,7 +387,13 @@ def admin(pair: str, amount: float, deadline: dt.date, tranches: int, appetite: 
 
 
 # ---------------------------------------------------------------- login (mocked)
-st.title("FX Timing Monitor")
+h_title, h_email, h_out = st.columns([8, 3, 1], vertical_alignment="center")
+h_title.title("FX Timing Monitor")
+if "email" in st.session_state:
+    h_email.markdown(f"<div style='text-align:right'>{st.session_state['email']}</div>", unsafe_allow_html=True)
+    if h_out.button("Sign out"):
+        st.session_state.clear()
+        st.rerun()
 st.caption("Plan converting money into pounds before a deadline, with honest ranges instead of predictions.")
 
 if "email" not in st.session_state:
@@ -403,11 +409,6 @@ if "email" not in st.session_state:
             st.error("Please enter a valid email address.")
     st.stop()
 
-_, h_email, h_out = st.columns([8, 3, 1], vertical_alignment="center")
-h_email.markdown(f"<div style='text-align:right'>{st.session_state['email']}</div>", unsafe_allow_html=True)
-if h_out.button("Sign out"):
-    st.session_state.clear()
-    st.rerun()
 
 # ---------------------------------------------------------------- inputs
 st.subheader("1. Your conversion")
