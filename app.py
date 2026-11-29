@@ -11,11 +11,14 @@ import os
 import re
 from pathlib import Path
 
+from html import escape
+
 import duckdb
 import pandas as pd
 import streamlit as st
 
 import v3config
+from connectors import events_upcoming
 
 st.set_page_config(page_title="FX Timing Monitor", page_icon="💱", layout="wide")
 
@@ -113,9 +116,16 @@ CSS = (
     ".fx-snap .k{font-size:.9rem;opacity:.75}.fx-snap .v{font-size:2.3rem;font-weight:700;line-height:1.2}"
     ".fx-tbl th.grp{text-align:center;border-bottom:2px solid rgba(128,128,128,.35)}"
     ".fx-tbl .ev{opacity:.7;font-size:.78rem}"
-    ".fx-cell{flex:0 0 150px;border:1px solid rgba(128,128,128,.35);border-radius:10px;padding:8px 10px;"
-    "font-size:.85rem;line-height:1.45}"
-    ".fx-cell .d{font-weight:700}.fx-cell .s{opacity:.7;font-size:.75rem}"
+    ".fx-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:10px;margin:4px 0 14px}"
+    ".fx-cell{border:1px solid rgba(128,128,128,.35);border-radius:12px;padding:10px 12px;line-height:1.35}"
+    ".fx-cell .d{font-weight:700;font-size:1rem}.fx-cell .s,.fx-ev .s{opacity:.7;font-size:.72rem}"
+    ".fx-cell .lbl{opacity:.65;font-size:.72rem;margin-top:8px;text-transform:uppercase;letter-spacing:.03em}"
+    ".fx-cell .big{font-size:1.35rem}"
+    ".fx-ev{margin-top:8px;padding:5px 8px;border-radius:8px;font-size:.78rem;line-height:1.3}"
+    ".fx-ev.High{background:rgba(207,34,46,.10);border-left:3px solid #cf222e}"
+    ".fx-ev.Medium{background:rgba(212,167,44,.14);border-left:3px solid #d4a72c}"
+    ".fx-more summary{cursor:pointer;font-size:.75rem;margin-top:6px;color:#0969da}"
+    ".fx-row .evs{grid-column:2/4;margin-top:-6px}.fx-row .evs .fx-ev{display:inline-block;margin-right:6px}"
     ".fx-tbl{width:100%;border-collapse:collapse;font-size:.92rem;margin-bottom:8px}"
     ".fx-tbl th,.fx-tbl td{padding:6px 10px;border-bottom:1px solid rgba(128,128,128,.25);text-align:right}"
     ".fx-tbl th:first-child,.fx-tbl td:first-child{text-align:left}.fx-tbl tr.tot td{font-weight:700}"
@@ -169,21 +179,51 @@ def parse_amount(text: str) -> float | None:
     return x if x > 0 and x == x and x != float("inf") else None
 
 
-def calendar(bundle: dict, amount: float, ccy: str) -> None:
+@st.cache_data(ttl=MC["app"]["cache_ttl_seconds"], show_spinner=False)
+def upcoming_events(pair: str) -> pd.DataFrame:
+    df = warehouse("SELECT * FROM events_upcoming")
+    if df.empty:
+        try:
+            df = events_upcoming.load()
+        except Exception:
+            log.exception("upcoming events unavailable")
+            return pd.DataFrame()
+    return events_upcoming.for_pair(df.fillna(""), pair)
+
+
+def event_chips(evs: pd.DataFrame) -> str:
+    """Most important event in full; the rest behind 'See more'."""
+    if evs is None or evs.empty:
+        return ""
+    def chip(r) -> str:
+        return (f'<div class="fx-ev {escape(r["impact_prior"])}" title="{escape(r.get("ui_detail", ""))}">'
+                f'<b>{escape(r["impact_prior"])}</b> · {escape(r["title"])}<br>'
+                f'<span class="s">{escape(r.get("ui_label", ""))}</span></div>')
+    rows = [r for _, r in evs.iterrows()]
+    more = "".join(chip(r) for r in rows[1:])
+    more = f'<details class="fx-more"><summary>See more ({len(rows) - 1})</summary>{more}</details>' if more else ""
+    return chip(rows[0]) + more
+
+
+def events_between(evs: pd.DataFrame, start: dt.date, end: dt.date) -> pd.DataFrame:
+    if evs is None or evs.empty:
+        return pd.DataFrame()
+    bd = pd.to_datetime(evs["bday"]).dt.date
+    return evs[(bd > start) & (bd <= end)].sort_values(["_rank", "_breadth", "_conf"], ascending=False)
+
+
+def calendar(bundle: dict, amount: float, ccy: str, evs: pd.DataFrame) -> None:
     today_gbp = amount * bundle["spot"]
-    ev = {str(e["date"])[:10] for e in bundle.get("events") or []}
-    head = ('<tr><th rowspan="2">Date</th><th colspan="3" class="grp">Low (95%)</th>'
-            '<th colspan="3" class="grp">High (95%)</th></tr>'
-            "<tr><th>£1 =</th><th>You get</th><th>vs today</th><th>£1 =</th><th>You get</th><th>vs today</th></tr>")
-    rows = []
+    cells = []
     for d in [d for d in bundle["days"] if pd.Timestamp(d["date"]).date() > dt.date.today()][:10]:
-        lo, hi = amount * d["lo95"], amount * d["hi95"]
-        flag = ' <span class="ev">⚑ event</span>' if str(d["date"])[:10] in ev else ""
-        rows.append(f'<tr class="fx-day"><td>{pd.Timestamp(d["date"]):%a} {fmt_date(d["date"])}{flag}</td>'
-                    f'<td>{per_gbp(d["lo95"], ccy)}</td><td>{gbp0(lo)}</td><td>{diff(lo - today_gbp)}</td>'
-                    f'<td>{per_gbp(d["hi95"], ccy)}</td><td>{gbp0(hi)}</td><td>{diff(hi - today_gbp)}</td></tr>')
-    st.markdown("**Next 10 business days**")
-    html(f'{CSS}<table class="fx-tbl">{head}{"".join(rows)}</table>')
+        day = pd.Timestamp(d["date"]).date()
+        lo, hi = amount * d["lo95"] - today_gbp, amount * d["hi95"] - today_gbp
+        chips = event_chips(events_between(evs, day - dt.timedelta(days=1), day))
+        cells.append(f'<div class="fx-cell"><div class="d">{day:%a} {fmt_date(day)}</div>'
+                     f'<div class="lbl">Low (95%)</div><div class="big">{diff(lo)}</div>'
+                     f'<div class="lbl">High (95%)</div><div class="big">{diff(hi)}</div>{chips}</div>')
+    st.markdown(md(f"**Next 10 business days** · gain/loss vs {gbp(today_gbp)} today"))
+    html(f'{CSS}<div class="fx-cards">{"".join(cells)}</div>')
 
 
 def snapshot(bundle: dict, amount: float, ccy: str) -> None:
@@ -198,12 +238,11 @@ def snapshot(bundle: dict, amount: float, ccy: str) -> None:
 
 def plan_table(bundle: dict, plan: dict, ccy: str) -> None:
     spot, days = bundle["spot"], by_date(bundle)
-    head = "<tr><th>When</th><th>Convert</th><th>£1 =</th><th>You get</th><th>vs today</th></tr>"
+    head = "<tr><th>When</th><th>Convert</th><th>You get</th><th>vs today</th></tr>"
     rows, tot_amt, tot_lo, tot_hi = [], 0.0, 0.0, 0.0
     if plan["convert_now_amount"] > 0:
         a = plan["convert_now_amount"]
-        rows.append(f"<tr><td>Today</td><td>{money(a, ccy)}</td><td>{per_gbp(spot, ccy)}</td>"
-                    f"<td>{gbp(a * spot)}</td><td>—</td></tr>")
+        rows.append(f"<tr><td>Today</td><td>{money(a, ccy)}</td><td>{gbp(a * spot)}</td><td>—</td></tr>")
         tot_amt, tot_lo, tot_hi = a, a * spot, a * spot
     for t in plan["tranches"]:
         d, a = days.get(str(t["date"])[:10]), t["amount"]
@@ -211,11 +250,10 @@ def plan_table(bundle: dict, plan: dict, ccy: str) -> None:
             continue
         lo, hi, now = a * d["lo95"], a * d["hi95"], a * spot
         rows.append(f"<tr><td>{fmt_date(t['date'])}</td><td>{money(a, ccy)}</td>"
-                    f"<td>{per_gbp(d['hi95'], ccy)}–{per_gbp(d['lo95'], ccy)}</td>"
                     f"<td>{gbp(lo)}–{gbp(hi)}</td><td>{diff(lo - now, 2)} / {diff(hi - now, 2)}</td></tr>")
         tot_amt, tot_lo, tot_hi = tot_amt + a, tot_lo + lo, tot_hi + hi
     today = tot_amt * spot
-    rows.append(f'<tr class="tot"><td>Total</td><td>{money(tot_amt, ccy)}</td><td></td>'
+    rows.append(f'<tr class="tot"><td>Total</td><td>{money(tot_amt, ccy)}</td>'
                 f"<td>{gbp(tot_lo)}–{gbp(tot_hi)}</td><td>{diff(tot_lo - today, 2)} / {diff(tot_hi - today, 2)}</td></tr>")
     st.markdown("**Your plan** · 95% range per date; the total adds these up, so it is wider than 95%")
     html(f'{CSS}<table class="fx-tbl">{head}{"".join(rows)}</table>')
@@ -235,7 +273,7 @@ def result_card(bundle: dict, plan: dict, ccy: str, deadline: dt.date, amount: f
             line += (f" This signal was right {d['hit_rate']:.0%} of the time over the last "
                      f"{MC['evaluation']['test_years']} years.")
         st.caption(line)
-        calendar(bundle, amount, ccy)
+        calendar(bundle, amount, ccy, upcoming_events(bundle["pair"]))
         plan_table(bundle, plan, ccy)
     cw = bundle.get("calibration_window") or {}
     if cw.get("post_unification_only"):
@@ -270,9 +308,11 @@ def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date
     st.markdown(f"**Outlook: will £1 cost more or less {ccy} than today?**")
     st.caption(f"Chance that £1 costs more {ccy} than today (bad for you) at each date. "
                f"A large move is {large:.0%} or more.")
-    out = []
+    out, evs, prev = [], upcoming_events(bundle["pair"]), dt.date.today()
     for h, label, bold in rows:
         d = by_h[h]
+        day = pd.Timestamp(d["date"]).date()
+        chips, prev = event_chips(events_between(evs, prev, day)), day
         probs = outlook_probs(d, bundle["spot"], large)
         segs = "".join(
             f'<div style="width:{p * 100:.2f}%;background:{bg};color:{fg}">{f"{p:.0%}" if p >= 0.06 else ""}</div>'
@@ -280,7 +320,8 @@ def details(bundle: dict, plan: dict, amount: float, ccy: str, deadline: dt.date
         w = "font-weight:700" if bold else ""
         out.append(f'<div class="fx-row"><div style="{w}">{label}</div><div class="fx-bar">{segs}</div>'
                    f'<div class="fx-r" style="{w}">{probs[2] + probs[3]:.0%} more expensive ·<br>'
-                   f"{gbp0(amount * d['lo95'])}–{gbp0(amount * d['hi95'])}</div></div>")
+                   f"{gbp0(amount * d['lo95'])}–{gbp0(amount * d['hi95'])}</div>"
+                   f'{f"<div class=evs>{chips}</div>" if chips else ""}</div>')
     legend = "".join(f'<span style="background:{bg}"></span>{name}' for name, bg, _ in OUTLOOK_COLOURS)
     html(f'{CSS}{"".join(out)}<div class="fx-leg">{legend}</div>')
     st.caption(f"Right: chance £1 costs more {ccy}, and the 95% range of pounds you'd receive for "

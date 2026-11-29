@@ -2,6 +2,7 @@ import datetime as dt
 import re
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import streamlit as st
 from streamlit.testing.v1 import AppTest
@@ -77,7 +78,8 @@ def test_result_card_sentences(pair):
     assert re.search(r"You get today for \S+[\d,]+\.\d\d</div><div class=\"v\">£[\d,]+\.\d\d<", t)
     assert "mid-market" not in t.lower() and "dearer" not in t.lower()
     assert "most likely" not in t.lower() and "worst realistic" not in t.lower()
-    assert t.count('class="fx-day"') == 10 and "Low (95%)" in t and "High (95%)" in t and 'class="fx-tbl"' in t and "Total" in t
+    assert t.count('class="fx-cell"') == 10 and "Low (95%)" in t and "High (95%)" in t
+    assert "<th>£1 =</th>" not in t and 'class="fx-tbl"' in t and "Total" in t
     assert re.search(r"\d\d \w{3} \d{4}", t)
     hit_line = "This signal was right 56% of the time over the last 2 years."
     assert (hit_line in t) == (pair == "INRGBP")  # gate ON only in the INR fixture
@@ -158,3 +160,26 @@ def test_deadline_options_formatted():
     at = run()
     dl = at.selectbox[1]
     assert dl.label == "Deadline" and re.fullmatch(r"\d\d \w{3} \d{4}", dl.format_func(dl.options[0]) if callable(getattr(dl, "format_func", None)) else dl.options[0])
+
+
+def test_upcoming_events_shown_with_see_more(monkeypatch, tmp_path):
+    import streamlit as st
+    from connectors import events_upcoming as eu
+    b = app_fakes.fixture_bundle("USDGBP")
+    day = next(d["date"] for d in b["days"] if pd.Timestamp(d["date"]).date() > dt.date.today())
+    rows = [[f"e{i}", "USDGBP", day, imp, aff, "high", title, "https://x", "Could mean more or fewer GBP", ""]
+            for i, (imp, aff, title) in enumerate([("Medium", "USDGBP", "Narrow medium"),
+                                                     ("High", "USDGBP;INRGBP;NGNGBP", "Wide high"),
+                                                     ("High", "USDGBP", "Narrow high"),
+                                                     ("Low", "USDGBP", "Hidden low")])]
+    csv = tmp_path / "ev.csv"
+    pd.DataFrame(rows, columns=["event_id", "pair", "date", "impact_prior", "affects_pairs", "label_confidence",
+                                "title", "source_url", "ui_label", "ui_detail"]).to_csv(csv, index=False)
+    monkeypatch.setattr(eu, "CSV", csv)
+    monkeypatch.setenv("WAREHOUSE_PATH", str(tmp_path / "none.duckdb"))
+    st.cache_data.clear()
+    t = text(run())
+    st.cache_data.clear()
+    cell = t.split('class="fx-cell"')[1]
+    assert cell.index("Wide high") < cell.index("See more (2)") < cell.index("Narrow high")
+    assert "Hidden low" not in t

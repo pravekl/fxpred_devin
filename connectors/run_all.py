@@ -10,7 +10,7 @@ from connectors._db import connect, record_health
 
 CONNECTORS = [
     "fx_frankfurter", "fx_cbn", "fred", "bis_policy_rates", "gpr",
-    "events", "gdelt_doc", "context_slow", "wise_quotes",
+    "events", "events_upcoming", "gdelt_doc", "context_slow", "wise_quotes",
 ]
 
 
