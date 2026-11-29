@@ -156,7 +156,7 @@ def test_opportunity_and_fee(bundle):
 
 @pytest.mark.parametrize("kwargs", [
     {"amount": 0}, {"amount": -5}, {"amount": float("nan")},
-    {"deadline": date(2026, 11, 20)}, {"deadline": date(2026, 11, 27)}, {"deadline": date(2027, 6, 1)},
+    {"deadline": date(2026, 11, 20)}, {"deadline": date(2026, 11, 27)},
     {"tranches": 0}, {"tranches": 9}, {"tranches": 2.5}, {"appetite": "yolo"},
 ])
 def test_bad_inputs(bundle, kwargs):
@@ -177,3 +177,10 @@ def test_public_holidays_skipped():
     plan = make_plan(b, 1_000_000.0, "2027-01-08", 8, "balanced")
     dates = {t["date"] for t in plan["tranches"]}
     assert not dates & {"2026-12-25", "2026-12-28", "2027-01-01"}
+
+
+def test_deadline_beyond_forecast_is_clamped():
+    b = synthetic_bundle(0.004)
+    last = max(d["date"] for d in b["days"])
+    plan = make_plan(b, 10_000.0, date(2027, 6, 1), 4, "balanced")
+    assert max(t["date"] for t in plan["tranches"]) <= last

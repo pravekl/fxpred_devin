@@ -98,9 +98,12 @@ def make_plan(bundle: dict, amount: float, deadline, tranches: int, appetite: st
 
     spot = float(bundle["spot"])
     days = [d for d in bundle["days"] if d["h"] <= mcfg["max_horizon_bd"]]
-    window = [d for d in days if today < _to_date(d["date"]) <= deadline]
-    if not window or deadline > _to_date(days[-1]["date"]):
-        raise ValueError(f"deadline must be within {mcfg['max_horizon_bd']} business days of the forecast")
+    future = [d for d in days if _to_date(d["date"]) > today]
+    if not future:
+        raise ValueError("no forecast days after today")
+    # clamp to the forecast span: the deadline picker counts calendar days from today, not forecast weekdays
+    deadline = min(max(deadline, _to_date(future[0]["date"])), _to_date(future[-1]["date"]))
+    window = [d for d in future if _to_date(d["date"]) <= deadline]
     dl = window[-1]
     d_deadline = drop95(dl["lo95"], spot)
     tol = tolerance(dl["normal_drop95"], appetite, mcfg)
