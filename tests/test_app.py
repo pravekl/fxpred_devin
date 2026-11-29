@@ -80,6 +80,7 @@ def test_result_card_sentences(pair):
     assert "most likely" not in t.lower() and "worst realistic" not in t.lower()
     assert t.count('class="fx-cell"') == 10 and "Low (95%)" in t and "High (95%)" in t
     assert "<th>£1 =</th>" not in t and 'class="fx-step' in t and "What to do" in t
+    assert "Following weeks" in t and t.count("<tr><td>") >= 8 and "<b>High</b>" not in t
     assert "Protect" not in t and "wider than 95%" not in t and "Right: chance" not in t
     assert re.search(r"\d\d \w{3} \d{4}", t)
     hit_line = "This signal was right 56% of the time over the last 2 years."

@@ -116,6 +116,7 @@ CSS = (
     ".fx-snap .k{font-size:.9rem;opacity:.75}.fx-snap .v{font-size:2.3rem;font-weight:700;line-height:1.2}"
     ".fx-tbl th.grp{text-align:center;border-bottom:2px solid rgba(128,128,128,.35)}"
     ".fx-tbl .ev{opacity:.7;font-size:.78rem}"
+    ".fx-tbl td.evc{text-align:left;width:45%}.fx-tbl td.evc .fx-ev{margin-top:0}"
     ".fx-do{font-size:1.15rem;margin:2px 0 10px}"
     ".fx-steps{display:flex;flex-direction:column;gap:8px;margin:0 0 16px}"
     ".fx-step{display:grid;grid-template-columns:minmax(130px,1fr) 2fr minmax(120px,1fr);align-items:center;"
@@ -204,7 +205,7 @@ def event_chips(evs: pd.DataFrame) -> str:
         return ""
     def chip(r) -> str:
         return (f'<div class="fx-ev {escape(r["impact_prior"])}" title="{escape(r.get("ui_detail", ""))}">'
-                f'<b>{escape(r["impact_prior"])}</b> · {escape(r["title"])}</div>')
+                f'{escape(r["title"])}</div>')
     rows = [r for _, r in evs.iterrows()]
     more = "".join(chip(r) for r in rows[1:])
     more = f'<details class="fx-more"><summary>See more ({len(rows) - 1})</summary>{more}</details>' if more else ""
@@ -230,6 +231,28 @@ def calendar(bundle: dict, amount: float, ccy: str, evs: pd.DataFrame) -> None:
                      f'<div class="lbl">High (95%)</div><div class="big">{diff(hi)}</div>{chips}</div>')
     st.markdown(md(f"**Next 10 business days** · gain/loss vs {gbp(today_gbp)} today"))
     html(f'{CSS}<div class="fx-cards">{"".join(cells)}</div>')
+    if cells:
+        weekly(bundle, amount, evs, day)
+
+
+def weekly(bundle: dict, amount: float, evs: pd.DataFrame, after: dt.date) -> None:
+    """One row per later week (to the 90-day horizon), valued at the week's last forecast day."""
+    today_gbp = amount * bundle["spot"]
+    weeks: dict = {}
+    for d in bundle["days"]:
+        day = pd.Timestamp(d["date"]).date()
+        if day > after:
+            weeks[day - dt.timedelta(days=day.weekday())] = (day, d)
+    rows = []
+    for mon, (end, d) in weeks.items():
+        lo, hi = amount * d["lo95"] - today_gbp, amount * d["hi95"] - today_gbp
+        chips = event_chips(events_between(evs, max(mon - dt.timedelta(days=3), after), end))
+        rows.append(f"<tr><td>{fmt_date(mon)}</td><td>{diff(lo)}</td><td>{diff(hi)}</td>"
+                    f'<td class="evc">{chips}</td></tr>')
+    if rows:
+        head = "<tr><th>Week of</th><th>Low (95%)</th><th>High (95%)</th><th>Events</th></tr>"
+        st.markdown(md(f"**Following weeks** · gain/loss vs {gbp(today_gbp)} today, at the end of each week"))
+        html(f'{CSS}<table class="fx-tbl">{head}{"".join(rows)}</table>')
 
 
 def snapshot(bundle: dict, amount: float, ccy: str) -> None:
