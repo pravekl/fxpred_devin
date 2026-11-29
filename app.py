@@ -197,8 +197,7 @@ def event_chips(evs: pd.DataFrame) -> str:
         return ""
     def chip(r) -> str:
         return (f'<div class="fx-ev {escape(r["impact_prior"])}" title="{escape(r.get("ui_detail", ""))}">'
-                f'<b>{escape(r["impact_prior"])}</b> · {escape(r["title"])}<br>'
-                f'<span class="s">{escape(r.get("ui_label", ""))}</span></div>')
+                f'<b>{escape(r["impact_prior"])}</b> · {escape(r["title"])}</div>')
     rows = [r for _, r in evs.iterrows()]
     more = "".join(chip(r) for r in rows[1:])
     more = f'<details class="fx-more"><summary>See more ({len(rows) - 1})</summary>{more}</details>' if more else ""
