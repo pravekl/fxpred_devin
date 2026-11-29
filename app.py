@@ -194,9 +194,10 @@ fig.add_trace(go.Scatter(x=fx_idx, y=[spot] + list(to_deadline["p50"]), name="P5
                          line=dict(color="#ff7f0e", dash="dash")))
 ev_window = events_df[(events_df["date"] > last_date) & (events_df["date"] <= deadline_ts)
                       & events_df["date"].isin(future_events)]
-for date, grp in ev_window.groupby("date"):
+for i, (date, grp) in enumerate(ev_window.groupby("date")):
     fig.add_shape(type="line", x0=date, x1=date, y0=0, y1=1, yref="paper", line=dict(dash="dot", color="grey"))
-    fig.add_annotation(x=date, y=1, yref="paper", text=" / ".join(grp["event"]), showarrow=False,
+    fig.add_annotation(x=date, y=1 if i % 2 == 0 else 0.45, yref="paper", text=" / ".join(grp["event"]),
+                       showarrow=False,
                        textangle=-90, xanchor="right", yanchor="top", font=dict(size=10))
 fig.update_layout(height=480, margin=dict(t=30, b=10), yaxis_title=f"{quote} per {base}",
                   legend=dict(orientation="h", y=-0.15), hovermode="x unified")
@@ -227,6 +228,9 @@ with c9:
     show.index = show.index.strftime("%a %d %b %Y")
     show["amount"] = show["amount"].map(lambda v: money(v, base))
     st.dataframe(show, width="stretch")
+    if len(plan) < tranches:
+        st.caption(f"Only {len(plan)} non-event business day(s) before the deadline, "
+                   f"so the plan uses {len(plan)} tranche(s) instead of {int(tranches)}.")
 c10.metric("Money at risk if you wait to the deadline", money(at_risk, base),
            help="Amount × (1 − P10/P50) at the deadline: the shortfall in a bad-but-plausible (1-in-10) case.")
 
