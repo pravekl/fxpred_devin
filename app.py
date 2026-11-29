@@ -239,9 +239,9 @@ def outlook_probs(d: dict, spot: float, large: float) -> list[float]:
     """P(£1 costs 2%+ less, slightly less, slightly more, 2%+ more) from the day's calibrated 95% band."""
     lo, hi = math.log(d["lo95"] / spot), math.log(d["hi95"] / spot)
     c, s = (lo + hi) / 2, max((hi - lo) / (2 * 1.959964), 1e-12)
-    dearer_large = _phi((-math.log(1 + large) - c) / s)      # rate falls: £1 costs more foreign currency
-    dearer = _phi(-c / s)
-    cheaper_large = 1 - _phi((-math.log(1 - large) - c) / s)
+    dearer = 1 - d["p_improve"]  # model's calibrated P(rate falls), i.e. £1 costs more foreign currency
+    dearer_large = min(_phi((-math.log(1 + large) - c) / s), dearer)
+    cheaper_large = min(1 - _phi((-math.log(1 - large) - c) / s), 1 - dearer)
     return [cheaper_large, 1 - dearer - cheaper_large, dearer - dearer_large, dearer_large]
 
 
