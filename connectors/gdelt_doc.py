@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta, timezone
 
 import pandas as pd
 
+from connectors import gdelt_gkg
 from connectors._db import connect, last_date, upsert
 
 # currency -> exact phrase searched (gdeltdoc wraps a str keyword in double quotes)
@@ -17,6 +18,7 @@ QUERIES = {"USD": "US dollar", "INR": "Indian rupee", "NGN": "Nigerian naira"}
 BACKFILL_TIMESPAN = "3months"
 REQUEST_GAP_S = 6.0
 RETRIES = 4
+GKG_BACKFILL_DAYS = 3  # raw GKG files are ~240 MB/day, so the fallback backfills only a few days
 STATUS = None
 _last_call = 0.0
 
@@ -79,6 +81,22 @@ def fetch(since=None, con=None, today: date | None = None) -> int:
     con = con or connect()
     today = today or datetime.now(timezone.utc).date()
     since = pd.Timestamp(since).date() if since is not None else None
+    from gdeltdoc.errors import RateLimitError
+    try:
+        df = _fetch_doc(since, today)
+        STATUS = "ok"
+    except RateLimitError:
+        if since is None:
+            since = last_date(con, "gdelt_daily")
+            since = pd.Timestamp(since).date() if since is not None and not pd.isna(since) else None
+        df = gdelt_gkg.fetch_days(since, today, GKG_BACKFILL_DAYS)
+        STATUS = "ok (GKG raw-file fallback: DOC API returned 429)"
+    if df.empty:
+        return 0
+    return upsert(con, "gdelt_daily", df, ["date", "currency"])
+
+
+def _fetch_doc(since, today) -> pd.DataFrame:
     gd = _client()
     frames = []
     for cur, kw in QUERIES.items():
@@ -86,9 +104,7 @@ def fetch(since=None, con=None, today: date | None = None) -> int:
         d = to_daily(_timeline(gd, "timelinevolraw", f), _timeline(gd, "timelinetone", f))
         d = d[d["date"] < today]  # drop the incomplete current UTC day
         frames.append(d.assign(currency=cur, query=f'"{kw}"'))
-    df = pd.concat(frames, ignore_index=True)[["date", "currency", "query", "volume", "tone"]]
-    STATUS = "ok"
-    return upsert(con, "gdelt_daily", df, ["date", "currency"])
+    return pd.concat(frames, ignore_index=True)[["date", "currency", "query", "volume", "tone"]]
 
 
 def last_data_date(con):

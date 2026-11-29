@@ -32,7 +32,7 @@ Login and payment verification are mocked for the demo.
 - FRED: VIX (`VIXCLS`), broad USD index (`DTWEXBGS`), Brent (`DCOILBRENTEU`).
 - Policy rates for US, UK, India, Nigeria; geopolitical risk (GPR) daily and country indices.
 - Scheduled events: FOMC, BoE MPC, RBI MPC, CBN MPC, UK/US CPI, each row with an official source link.
-- Context only (not used in the model): GDELT news volume/tone, slow country-risk indicators.
+- Context only (not used in the model): GDELT news volume/tone (DOC API; falls back to raw GKG 2.1 files when the API returns 429 from cloud IPs), slow country-risk indicators.
 - `source_health` records each connector's last data date and status; the app shows it under "Why this forecast".
 
 Every feature at date *t* uses only source rows dated ≤ *t* minus the source's publication lag (`config/features.yaml`).
