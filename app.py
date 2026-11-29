@@ -170,7 +170,7 @@ def calendar(bundle: dict, amount: float, ccy: str) -> None:
     today_gbp = amount * bundle["spot"]
     ev = {str(e["date"])[:10] for e in bundle.get("events") or []}
     cells = []
-    for d in [d for d in bundle["days"] if d["h"] <= 10]:
+    for d in [d for d in bundle["days"] if pd.Timestamp(d["date"]).date() > dt.date.today()][:10]:
         lo, hi = amount * d["lo95"], amount * d["hi95"]
         flag = '<div class="s">⚑ scheduled event</div>' if str(d["date"])[:10] in ev else ""
         cells.append(
