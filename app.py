@@ -258,7 +258,8 @@ def plan_table(bundle: dict, plan: dict, ccy: str, deadline: dt.date) -> None:
     n = len(plan["tranches"])
     do = (f"Convert <b>{money(now, ccy)} today</b>" if now > 0 else "Convert <b>nothing today</b>")
     if n:
-        do += f", then <b>{money(later, ccy)}</b> in {n} part{'s' * (n > 1)} by {fmt_date(deadline)}."
+        last = max(pd.Timestamp(t["date"]).date() for t in plan["tranches"])
+        do += f", then <b>{money(later, ccy)}</b> in {n} part{'s' * (n > 1)} by {fmt_date(last)}."
     rows = "".join(f'<div class="fx-step {c}"><div class="w">Step {i}<small>{w}</small></div>'
                    f'<div class="a">Convert {amt}</div><div class="g">{g}</div></div>'
                    for i, (c, w, amt, g) in enumerate(steps, 1))
